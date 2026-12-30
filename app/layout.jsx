@@ -1,10 +1,30 @@
-import { Inter } from "next/font/google";
-import "./globals.css";
-import { ThemeProvider } from "./providers/ThemeProvider";
-import { Toaster } from "@/components/ui/sonner";
+import { DM_Sans, Newsreader, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
+import { Toaster } from "@/components/ui/sonner";
+import MotionProvider from "./providers/MotionProvider";
+import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 const siteUrl = process.env.NEXT_PUBLIC_HOME_URL || "https://adityaraul.in";
 
@@ -81,12 +101,10 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0a192f",
+  themeColor: "#071324",
   width: "device-width",
   initialScale: 1,
 };
-
-import { AnimeThemeProvider } from "./providers/AnimeThemeProvider";
 
 export default function RootLayout({ children }) {
   const jsonLd = {
@@ -131,32 +149,38 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth">
-      <body className={`${inter.className} antialiased`}>
+    <html
+      lang="en"
+      data-theme="navy"
+      data-cursor-form="caption"
+      suppressHydrationWarning
+      className={`${dmSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="antialiased">
+        <Script src="/motion-head.js" strategy="beforeInteractive" />
         <Script
           id="json-ld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {/* Google tag (gtag.js) */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag() { dataLayer.push(arguments); }
-            gtag('js', new Date());
-
-            gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
-          `}
-        </Script>
-
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag() { dataLayer.push(arguments); }
+                gtag('js', new Date());
+                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
+              `}
+            </Script>
+          </>
+        )}
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-        <AnimeThemeProvider>
-          <ThemeProvider>{children}</ThemeProvider>
-        </AnimeThemeProvider>
+        <MotionProvider>{children}</MotionProvider>
         <Toaster closeButton duration={10000} />
       </body>
     </html>

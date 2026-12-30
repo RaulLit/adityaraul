@@ -1,154 +1,98 @@
-"use client";
-
-import { RiGraduationCapLine, RiMapPinLine, RiBriefcaseLine, RiTranslate2, RiFlashlightLine, RiShieldLine } from "@remixicon/react";
 import Image from "next/image";
-import { useAnimeTheme } from "../providers/AnimeThemeProvider";
+import { QUICK_FACTS, SITE } from "@/lib/portfolio-data";
 
 export default function About() {
-  const { isAnimeMode } = useAnimeTheme();
-
-  const hunterStats = [
-    { label: "STRENGTH (STR)", val: "99", desc: "Node.js, Express, Core Backend Mastery" },
-    { label: "AGILITY (AGI)", val: "98", desc: "React, Next.js 16, High Performance" },
-    { label: "INTELLIGENCE (INT)", val: "100", desc: "SSO Architecture, Systems & Security" },
-    { label: "PERCEPTION (PER)", val: "95", desc: "Photography, UI Precision & Visual Art" },
-  ];
-
   return (
-    <section id="about" className="py-20 relative">
-      <div className="max-w-7xl mx-auto px-6">
-        <h2 className="text-2xl sm:text-3xl font-bold mb-12 sm:mb-16 relative inline-block break-words max-w-full">
-          {isAnimeMode ? "[ PLAYER STATUS & HUNTER BIO ]" : "About Me"}
-          <span
-            className={`absolute bottom-0 left-0 w-1/2 h-1 ${isAnimeMode ? "bg-[#00F0FF] shadow-[0_0_10px_#00F0FF]" : "bg-[#64FFDA]"}`}
-          ></span>
-        </h2>
-
-        <div className="flex flex-col md:flex-row gap-12 items-center">
-          {/* Image / Hunter Card */}
-          <div className="w-full md:w-2/5">
-            <div
-              className={`glass-card p-0 sm:p-4 rounded-lg ${isAnimeMode ? "border-[#00F0FF]/60 shadow-[0_0_20px_rgba(0,240,255,0.25)]" : ""}`}
+    <section
+      id="about"
+      className="py-[var(--section-pad)] hairline-t"
+      aria-labelledby="about-heading"
+    >
+      <div className="shell">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Real candid conference portrait framed in navy */}
+          <div className="lg:col-span-5">
+            <figure
+              data-reveal="mask"
+              className="about-portrait relative overflow-clip border border-[var(--line)] bg-[var(--surface)]"
             >
-              <div className="relative w-full h-[500px] overflow-hidden rounded-lg">
+              <div data-parallax="6" className="relative w-full aspect-[4/5]">
                 <Image
-                  src={isAnimeMode ? "/anime/solo_leveling_banner.jpg" : "/about_img.jpeg"}
-                  alt="Aditya Raul"
+                  src="/about_img.jpeg"
+                  alt="Aditya Raul at a developer conference"
                   fill
-                  sizes="(max-width: 768px) 100vw, 40vw"
-                  className="object-cover object-top rounded-lg"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover object-[42%_22%]"
                 />
               </div>
+            </figure>
+            <div className="mt-3 flex items-center justify-between font-mono-meta text-[0.68rem] uppercase tracking-[0.08em] text-[var(--muted)]">
+              <span>{SITE.name}</span>
+              <span>{SITE.location}</span>
             </div>
           </div>
 
-          {/* Text content / Hunter Window */}
-          <div className="md:w-3/5 space-y-6">
-            <p className="text-lg text-secondary">
-              Hello!{" "}
-              <span
-                className={isAnimeMode ? "text-[#00F0FF] font-bold font-mono" : "text-highlight"}
+          {/* Right reading essay + crisp fact grid */}
+          <div className="lg:col-span-7 space-y-8 lg:pt-2">
+            <div>
+              <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.12em] text-[var(--accent)] mb-3">
+                About
+              </p>
+              <h2
+                id="about-heading"
+                data-split
+                className="font-display font-light text-[clamp(2.4rem,4.6vw,3.9rem)] leading-[1.04] tracking-[-0.03em] text-[var(--ink)]"
               >
-                I'm Aditya
-              </span>
-              , a passionate developer based in Navi Mumbai, India with experience in building
-              mobile applications, websites and other digital products.
-            </p>
-            <p className="text-lg text-secondary">
-              My journey in tech began after 12th boards during Covid-19 pandemic, I started with
-              Java as my first coding language. Later on, I started exploring the field of
-              development, where I found my passion for creating elegant solutions to day to day
-              problems. Since then, I've worked with various technologies and frameworks to deliver
-              high-quality applications.
-            </p>
-
-            {isAnimeMode ? (
-              /* Solo Leveling Hunter Status Window */
-              <div className="p-4 sm:p-6 rounded-xl border border-[#00F0FF]/60 bg-[#050B14]/80 backdrop-blur-md shadow-[0_0_25px_rgba(0,240,255,0.2)] font-mono space-y-4">
-                <div className="flex items-center justify-between border-b border-[#00F0FF]/30 pb-3">
-                  <span className="text-[#00F0FF] font-bold text-xs sm:text-sm tracking-widest">
-                    [ SYSTEM STATUS WINDOW ]
-                  </span>
-                  <span className="text-[#FCD34D] text-xs font-bold">
-                    [ CLASS: SHADOW MONARCH ]
-                  </span>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-4 pt-2">
-                  {hunterStats.map((stat, idx) => (
-                    <div
-                      key={idx}
-                      className="bg-[#0B132B]/80 p-3 rounded-lg border border-[#00F0FF]/20"
-                    >
-                      <div className="flex justify-between items-center text-xs mb-1">
-                        <span className="text-[#00F0FF] font-bold">{stat.label}</span>
-                        <span className="text-white bg-[#00F0FF]/20 px-2 py-0.5 rounded border border-[#00F0FF]/40">
-                          {stat.val}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-secondary font-sans">{stat.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <>
-                <p className="text-lg text-secondary">
-                  When I'm not coding, you'll find me exploring the world through my camera lens,
-                  hiking in nature, playing basketball or playing guitar & trying to sing. I believe
-                  that learning diverse skills in tech & non-tech keeps fueling the excitement in
-                  me.
-                </p>
-                <p className="text-lg text-secondary">
-                  Currently, I'm focused on building my own brand{" "}
-                  <a
-                    className="text-highlight"
-                    href="https://lastbenchscholar.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    LastBenchScholar
-                  </a>
-                  , a student centric ecosystem for growth and collaboration.
-                </p>
-              </>
-            )}
-
-            {/* Quick Facts */}
-            <div className="pt-4">
-              <h3 className="text-xl font-semibold mb-4">
-                {isAnimeMode ? "[ GUILD DATA & QUICK FACTS ]" : "Quick Facts"}
-              </h3>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {[
-                  {
-                    icon: <RiGraduationCapLine />,
-                    text: "B.E in Electronics & Telecommunication",
-                  },
-                  {
-                    icon: <RiMapPinLine />,
-                    text: "Navi Mumbai, Maharashtra, India",
-                  },
-                  {
-                    icon: <RiBriefcaseLine />,
-                    text: isAnimeMode ? "S-Rank Web & App Architect" : "Web & App developer",
-                  },
-                  {
-                    icon: <RiTranslate2 />,
-                    text: "English, Hindi, Marathi",
-                  },
-                ].map((fact, idx) => (
-                  <div className="flex items-start" key={idx}>
-                    <div
-                      className={`w-6 h-6 flex items-center justify-center mr-2 ${isAnimeMode ? "text-[#00F0FF]" : "text-[#64FFDA]"}`}
-                    >
-                      {fact.icon}
-                    </div>
-                    <p className="text-secondary">{fact.text}</p>
-                  </div>
-                ))}
-              </div>
+                Engineer first, curious across crafts
+              </h2>
             </div>
+
+            <div className="space-y-5 text-[1.02rem] leading-[1.72] text-[var(--muted)] max-w-[39rem]">
+              <p className="text-[var(--ink)]/92 text-[1.1rem] leading-[1.65]">
+                I build web platforms, mobile applications, and identity systems
+                from Navi Mumbai—focused on turning everyday friction into
+                quiet, dependable software.
+              </p>
+              <p>
+                My path into software started right after my twelfth boards
+                during the Covid-19 lockdown, writing Java for the first time.
+                What began as curiosity quickly grew into full product
+                engineering across frontend, backend, caching, and deployment.
+              </p>
+              <p>
+                Today, most of my focus goes into{" "}
+                <a
+                  href={SITE.brandUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="m-link text-[var(--accent)]"
+                >
+                  LastBenchScholar
+                </a>
+                , a student-centric ecosystem anchored by a custom Single
+                Sign-On layer connecting chat, publishing, and learning tools
+                behind a single identity.
+              </p>
+              <p>
+                Away from the terminal, you will find me exploring trails across
+                Maharashtra with a camera, playing basketball, or practicing
+                guitar and singing. Diverse pursuits keep my sense of pacing,
+                detail, and restraint sharp.
+              </p>
+            </div>
+
+            <dl className="hairline-t pt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-10">
+              {QUICK_FACTS.map((fact) => (
+                <div key={fact.label} className="py-4 hairline-b">
+                  <dt className="font-mono-meta text-[0.68rem] uppercase tracking-[0.08em] text-[var(--accent)]">
+                    {fact.label}
+                  </dt>
+                  <dd className="mt-1.5 text-[0.95rem] text-[var(--ink)]">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>

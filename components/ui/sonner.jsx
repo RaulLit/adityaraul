@@ -26,10 +26,10 @@ const Toaster = ({
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
       style={{
-        "--normal-bg": "#0a192f",
-        "--normal-text": "#e6f1ff",
-        "--normal-border": "rgba(255, 255, 255, 0.15)",
-        "--border-radius": "8px",
+        "--normal-bg": "#0d1e36",
+        "--normal-text": "#edf3fb",
+        "--normal-border": "rgba(146, 178, 224, 0.24)",
+        "--border-radius": "2px",
       }}
       {...props}
     />

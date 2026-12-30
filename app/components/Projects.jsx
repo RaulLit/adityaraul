@@ -1,155 +1,574 @@
 "use client";
 
-import { RiExternalLinkLine, RiGithubLine, RiFlashlightLine } from "@remixicon/react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import { useAnimeTheme } from "../providers/AnimeThemeProvider";
+import {
+  RiArrowLeftLine,
+  RiArrowRightLine,
+  RiArrowRightUpLine,
+  RiCloseLine,
+  RiGithubLine,
+  RiShieldKeyholeLine,
+  RiDatabase2Line,
+  RiCheckDoubleLine,
+  RiWindowLine,
+} from "@remixicon/react";
+import { PROJECTS } from "@/lib/portfolio-data";
+
+const SSO_STEPS = [
+  {
+    id: "request",
+    step: "01",
+    label: "App Request",
+    icon: RiWindowLine,
+    title: "Connected app delegates authentication",
+    detail:
+      "When a student opens Hubbie Chat, Arena, or the Blog without an active session, the app redirects cleanly to the central SSO gateway with a return target.",
+  },
+  {
+    id: "verify",
+    step: "02",
+    label: "Identity Verify",
+    icon: RiShieldKeyholeLine,
+    title: "Single credential check against MongoDB & Firebase",
+    detail:
+      "The gateway validates identity once against durable user records so separate subdomains never store duplicated password logic or separate auth flows.",
+  },
+  {
+    id: "session",
+    step: "03",
+    label: "Redis Session",
+    icon: RiDatabase2Line,
+    title: "Low-latency session state stored in Redis",
+    detail:
+      "An active session token is indexed in Redis inside Dockerized services, giving every downstream app fast validation and immediate revocation.",
+  },
+  {
+    id: "access",
+    step: "04",
+    label: "Verified Access",
+    icon: RiCheckDoubleLine,
+    title: "Seamless entry across LastBenchScholar",
+    detail:
+      "The user lands straight back in their destination app signed in—and switches across sibling products in the ecosystem without re-authenticating.",
+  },
+];
 
 export default function Projects() {
-  const { isAnimeMode } = useAnimeTheme();
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const [activeFlow, setActiveFlow] = useState(0);
+  const [mounted, setMounted] = useState(false);
+  const triggerRefs = useRef([]);
 
-  const projects = [
-    {
-      title: "LastBenchScholar",
-      description: "An ecosystem of web applications that provides various services to students.",
-      tech: ["Next.js", "Tailwind", "Node.js"],
-      image: "/projects/lastbenchscholar.png",
-      rank: "S-RANK GATE",
-      links: { live: "https://lastbenchscholar.com/" },
-    },
-    {
-      title: "Single Sign-On (SSO)",
-      description:
-        "An authentication system connecting multiple apps under my brand LastBenchScholar.",
-      tech: ["Node.js", "MongoDB", "Redis", "Tailwind", "Pug", "Firebase", "Docker"],
-      image: "/projects/sso.png",
-      rank: "NATIONAL LEVEL",
-      links: { live: "https://sso.lastbenchscholar.com/" },
-    },
-    {
-      title: "Arena (Legacy Project)",
-      description:
-        "A platform provide a platform for students to improve their coding skills and participate in various coding contests.",
-      tech: ["Pug", "Bootstrap", "Node.js", "MongoDB", "Redis", "Firebase", "Docker"],
-      image: "/projects/arena.png",
-      rank: "A-RANK DUNGEON",
-      links: { live: "https://arena-4700.onrender.com/" },
-    },
-    {
-      title: "Hubbie Chat",
-      description:
-        "Just another chatting application which has active feature additions from student's feedbacks.",
-      tech: ["React", "Node.js", "MongoDB", "Material-UI", "Firebase", "Socket.io"],
-      image: "/projects/hubbie_chat.png",
-      rank: "A-RANK DUNGEON",
-      links: { live: "https://chat.lastbenchscholar.com/" },
-    },
-    {
-      title: "Blogging Platform",
-      description:
-        "It has a minimalistic design and promotes upskilling specifically for student's lifestyle through blogs.",
-      tech: ["React", "Node.js", "MongoDB", "Material-UI"],
-      image: "/projects/blogging.png",
-      rank: "B-RANK GATE",
-      links: { live: "https://blog.lastbenchscholar.com/" },
-    },
-    {
-      title: "Meteor Strike",
-      description:
-        "A javascript and Canvas API based simple game demonstrating the power of simple programming.",
-      tech: ["HTML", "CSS", "JavaScript", "Canvas API"],
-      image: "/projects/meteor_strike.png",
-      rank: "SPECIAL INSTANCE",
-      links: {
-        live: "https://raullit.github.io/Games/Game%201/index.html",
-        code: "https://github.com/RaulLit/RaulLit.github.io/tree/main/Games/Game%201",
-      },
-    },
-    {
-      title: "Mi Notez",
-      description:
-        "Mi Notez is a notes-keeping web app that uses the Material-UI styling library which implements Google's design style",
-      tech: ["React", "Material-UI", "Firebase"],
-      image: "/projects/mi_notez.png",
-      rank: "C-RANK GATE",
-      links: { live: "https://mi-notez.web.app/", code: "https://github.com/RaulLit/mi-notez" },
-    },
-  ];
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const selectedProject = selectedIndex !== null ? PROJECTS[selectedIndex] : null;
+  const flagshipLbs = PROJECTS[0];
+  const flagshipSso = PROJECTS[1];
+  const archiveProjects = PROJECTS.slice(2);
+  const CurrentFlowIcon = SSO_STEPS[activeFlow].icon;
+
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    window.Motion?.stop?.();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowRight") {
+        setSelectedIndex((prev) => (prev + 1) % PROJECTS.length);
+      }
+      if (e.key === "ArrowLeft") {
+        setSelectedIndex((prev) => (prev - 1 + PROJECTS.length) % PROJECTS.length);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      window.Motion?.start?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedIndex]);
+
+  const closeModal = () => {
+    const returnIdx = selectedIndex;
+    setSelectedIndex(null);
+    if (returnIdx !== null) {
+      requestAnimationFrame(() => triggerRefs.current[returnIdx]?.focus());
+    }
+  };
 
   return (
-    <section id="projects" className="py-20 relative">
-      <div className="max-w-7xl mx-auto px-6">
-        <h2 className="text-2xl sm:text-3xl font-bold mb-12 sm:mb-16 relative inline-block break-words max-w-full">
-          {isAnimeMode ? "[ MONARCH ARSENAL & CLEARED DUNGEONS ]" : "Featured Projects"}
-          <span className={`absolute bottom-0 left-0 w-1/2 h-1 ${isAnimeMode ? "bg-[#00F0FF] shadow-[0_0_10px_#00F0FF]" : "bg-[#64FFDA]"}`}></span>
-        </h2>
+    <section id="work" className="py-[var(--section-pad)] hairline-t">
+      <div className="shell">
+        {/* Section header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-14 lg:mb-20">
+          <div className="lg:col-span-7">
+            <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.12em] text-[var(--accent)] mb-3">
+              Flagship & Shipped Systems
+            </p>
+            <h2
+              data-split
+              className="font-display font-light text-[clamp(2.6rem,5.2vw,4.5rem)] leading-[1.02] tracking-[-0.03em] text-[var(--ink)]"
+            >
+              Selected Work
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-[1rem] leading-[1.62] text-[var(--muted)] max-w-[34rem] lg:justify-self-end">
+            Production platforms, centralized authentication architecture, and
+            independent experiments built across the LastBenchScholar ecosystem.
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, idx) => (
-            <div key={idx} className={`glass-card rounded-2xl overflow-hidden flex flex-col ${isAnimeMode ? "border-[#00F0FF]/40 hover:border-[#00F0FF]" : ""}`}>
-              <div className="relative w-full h-48 overflow-hidden">
+        {/* Flagship 01: LastBenchScholar */}
+        <article className="work-card p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-8">
+          <div className="lg:col-span-7">
+            <button
+              type="button"
+              ref={(el) => {
+                triggerRefs.current[0] = el;
+              }}
+              data-cursor="Open case"
+              onClick={() => setSelectedIndex(0)}
+              className="block w-full text-left border border-[var(--line)] bg-[#0a1628] overflow-clip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+            >
+              <div className="relative w-full aspect-[16/9]">
                 <Image
-                  src={project.image}
-                  alt={project.title}
+                  src={flagshipLbs.image}
+                  alt="LastBenchScholar platform interface"
                   fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover object-top transition-transform duration-500 hover:scale-105"
+                  sizes="(max-width: 1024px) 100vw, 55vw"
+                  className="work-card-img object-contain"
                 />
-                {isAnimeMode && (
-                  <div className="absolute top-3 right-3 bg-[#050B14]/90 border border-[#00F0FF]/60 px-2.5 py-1 rounded text-[10px] font-mono font-bold text-[#00F0FF] tracking-wider shadow-[0_0_10px_rgba(0,240,255,0.4)]">
-                    [{project.rank}]
-                  </div>
-                )}
               </div>
-              <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-xl font-bold text-white flex items-center justify-between">
-                    <span>{project.title}</span>
-                  </h3>
-                  <p className="text-secondary mt-2">{project.description}</p>
+            </button>
+          </div>
+
+          <div className="lg:col-span-5 space-y-5">
+            <div className="flex items-center justify-between font-mono-meta text-[0.72rem] uppercase tracking-[0.08em]">
+              <span className="text-[var(--accent)]">{flagshipLbs.category}</span>
+              <span className="text-[var(--muted)]">{flagshipLbs.index}</span>
+            </div>
+            <h3 className="font-display font-light text-[clamp(2rem,3.4vw,2.85rem)] leading-[1.06] tracking-[-0.025em] text-[var(--ink)]">
+              {flagshipLbs.title}
+            </h3>
+            <p className="text-[0.98rem] leading-[1.66] text-[var(--muted)]">
+              {flagshipLbs.summary}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {flagshipLbs.tech.map((t) => (
+                <span
+                  key={t}
+                  className="px-2.5 py-1 border border-[var(--line)] bg-[var(--bg)]/50 font-mono-meta text-[0.72rem] text-[var(--ink)]/90"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-5 pt-3">
+              <button
+                type="button"
+                onClick={() => setSelectedIndex(0)}
+                className="m-btn btn-primary"
+              >
+                <span className="m-btn__label" data-label="Read case study">
+                  Read case study
+                </span>
+              </button>
+              <a
+                href={flagshipLbs.links.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="m-link inline-flex items-center gap-1.5 text-[0.9rem] text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
+              >
+                <span>Live platform</span>
+                <RiArrowRightUpLine size={15} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </article>
+
+        {/* Flagship 02: Single Sign-On + Interactive Architecture Flow */}
+        <article className="work-card p-6 sm:p-8 lg:p-10 mb-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-5 space-y-5">
+              <div className="flex items-center justify-between font-mono-meta text-[0.72rem] uppercase tracking-[0.08em]">
+                <span className="text-[var(--accent)]">{flagshipSso.category}</span>
+                <span className="text-[var(--muted)]">{flagshipSso.index}</span>
+              </div>
+              <h3 className="font-display font-light text-[clamp(2rem,3.4vw,2.85rem)] leading-[1.06] tracking-[-0.025em] text-[var(--ink)]">
+                {flagshipSso.title}
+              </h3>
+              <p className="text-[0.98rem] leading-[1.66] text-[var(--muted)]">
+                {flagshipSso.summary}
+              </p>
+
+              {/* Framed real screenshot */}
+              <button
+                type="button"
+                ref={(el) => {
+                  triggerRefs.current[1] = el;
+                }}
+                data-cursor="Open case"
+                onClick={() => setSelectedIndex(1)}
+                className="block w-full text-left border border-[var(--line)] bg-[#eae7e1] overflow-clip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+              >
+                <div className="relative w-full aspect-[16/9]">
+                  <Image
+                    src={flagshipSso.image}
+                    alt="Single Sign-On portal screenshot"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="work-card-img object-contain"
+                  />
                 </div>
-                <div>
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {project.tech.map((tech, i) => (
+              </button>
+
+              <div className="flex flex-wrap items-center gap-5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(1)}
+                  className="m-link text-[0.92rem] text-[var(--accent)] cursor-pointer"
+                >
+                  Open full case study
+                </button>
+                <a
+                  href={flagshipSso.links.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="m-link inline-flex items-center gap-1.5 text-[0.92rem] text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
+                >
+                  <span>Visit SSO</span>
+                  <RiArrowRightUpLine size={15} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Interactive 4-Step SSO Handshake Blueprint */}
+            <div className="lg:col-span-7 bg-[#081526] border border-[var(--line)] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)]">
+                <span className="font-mono-meta text-[0.7rem] uppercase tracking-[0.1em] text-[var(--muted)]">
+                  Architecture Walkthrough
+                </span>
+                <span className="font-mono-meta text-[0.7rem] text-[var(--accent)]">
+                  Node.js · Redis · MongoDB · Docker
+                </span>
+              </div>
+
+              {/* Step selector tabs */}
+              <div
+                role="tablist"
+                aria-label="SSO authentication handshake steps"
+                className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+              >
+                {SSO_STEPS.map((s, idx) => {
+                  const isActive = idx === activeFlow;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveFlow(idx)}
+                      className={`text-left px-3 py-3 border transition-colors cursor-pointer ${
+                        isActive
+                          ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]"
+                          : "border-[var(--line)] bg-transparent text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+                      }`}
+                    >
                       <span
-                        key={i}
-                        className={`px-3 py-1 text-xs rounded-full font-mono ${
-                          isAnimeMode
-                            ? "bg-[#0B132B] text-[#00F0FF] border border-[#00F0FF]/30 shadow-[0_0_5px_rgba(0,240,255,0.2)]"
-                            : "bg-[#112240] text-[#64FFDA]"
+                        className={`block font-mono-meta text-[0.66rem] mb-1 ${
+                          isActive ? "text-[var(--accent)]" : "text-[var(--muted)]"
                         }`}
                       >
-                        {tech}
+                        {s.step}
                       </span>
-                    ))}
+                      <span className="block text-[0.8rem] font-medium leading-tight">
+                        {s.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active step panel */}
+              <div
+                role="tabpanel"
+                className="p-5 sm:p-6 border border-[var(--line)] bg-[#0c1d35]/80 space-y-3 min-h-[155px]"
+              >
+                <div className="flex items-center gap-3 text-[var(--accent)]">
+                  <CurrentFlowIcon size={20} aria-hidden="true" />
+                  <span className="font-mono-meta text-[0.72rem] uppercase tracking-[0.08em]">
+                    Step {SSO_STEPS[activeFlow].step} / 04
+                  </span>
+                </div>
+                <h4 className="font-display text-[1.5rem] leading-[1.2] text-[var(--ink)]">
+                  {SSO_STEPS[activeFlow].title}
+                </h4>
+                <p className="text-[0.94rem] leading-[1.65] text-[var(--muted)] max-w-[38rem]">
+                  {SSO_STEPS[activeFlow].detail}
+                </p>
+              </div>
+
+              {/* Connected visual chain */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 font-mono-meta text-[0.7rem] text-[var(--muted)]">
+                <span>Client App</span>
+                <span className="text-[var(--accent)]">→</span>
+                <span>SSO Gateway</span>
+                <span className="text-[var(--accent)]">→</span>
+                <span>Redis Session</span>
+                <span className="text-[var(--accent)]">→</span>
+                <span>Signed Access</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        {/* Shipped Works Grid (03–07) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {archiveProjects.map((project, offset) => {
+            const realIdx = offset + 2;
+            return (
+              <article
+                key={project.id}
+                className="work-card flex flex-col justify-between overflow-clip"
+              >
+                <div>
+                  <button
+                    type="button"
+                    ref={(el) => {
+                      triggerRefs.current[realIdx] = el;
+                    }}
+                    data-cursor="Open case"
+                    onClick={() => setSelectedIndex(realIdx)}
+                    className={`block w-full text-left border-b border-[var(--line)] overflow-clip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] ${
+                      project.imageTone === "light" ? "bg-[#eae7e1]" : "bg-[#0a1628]"
+                    }`}
+                  >
+                    <div className="relative w-full aspect-[16/10]">
+                      <Image
+                        src={project.image}
+                        alt={`${project.title} preview`}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="work-card-img object-contain"
+                      />
+                    </div>
+                  </button>
+
+                  <div className="p-6 space-y-3">
+                    <div className="flex items-center justify-between font-mono-meta text-[0.68rem] uppercase tracking-[0.07em]">
+                      <span className="text-[var(--accent)]">{project.category}</span>
+                      <span className="text-[var(--muted)]">{project.index}</span>
+                    </div>
+                    <h3 className="font-display text-[1.6rem] leading-[1.15] tracking-[-0.02em] text-[var(--ink)]">
+                      {project.title}
+                    </h3>
+                    <p className="text-[0.9rem] leading-[1.6] text-[var(--muted)]">
+                      {project.summary}
+                    </p>
                   </div>
-                  <div className="flex space-x-4 pt-4">
-                    <a
-                      href={project.links.live}
-                      className={`flex items-center hover:underline ${isAnimeMode ? "text-[#00F0FF] font-mono text-xs" : "text-[#64FFDA]"}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <RiExternalLinkLine size={16} className="mr-1" />
-                      {isAnimeMode ? "[ ENTER GATE ]" : "Live Demo"}
-                    </a>
+                </div>
+
+                <div className="px-6 pb-6 pt-2 flex items-center justify-between gap-4 border-t border-[var(--line)]/60">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIndex(realIdx)}
+                    className="m-link text-[0.85rem] text-[var(--ink)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                  >
+                    Details
+                  </button>
+                  <div className="flex items-center gap-4 text-[var(--muted)]">
                     {project.links.code && (
                       <a
                         href={project.links.code}
-                        className={`flex items-center hover:underline ${isAnimeMode ? "text-[#00F0FF] font-mono text-xs" : "text-[#64FFDA]"}`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${project.title} source code on GitHub`}
+                        className="hover:text-[var(--accent)] transition-colors"
                       >
-                        <RiGithubLine size={16} className="mr-1" />
-                        {isAnimeMode ? "[ SOURCE CODE ]" : "Code"}
+                        <RiGithubLine size={17} />
                       </a>
                     )}
+                    <a
+                      href={project.links.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${project.title} live`}
+                      className="inline-flex items-center gap-1 font-mono-meta text-[0.7rem] uppercase tracking-[0.06em] hover:text-[var(--accent)] transition-colors"
+                    >
+                      <span>Live</span>
+                      <RiArrowRightUpLine size={14} />
+                    </a>
                   </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Case Study Monograph Modal rendered via portal */}
+      {mounted &&
+        selectedProject &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="case-study-title"
+            className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#040b15]/82 backdrop-blur-sm p-4 sm:p-8"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeModal();
+            }}
+          >
+            <div className="modal-panel relative w-full max-w-4xl max-h-[90svh] overflow-y-auto bg-[#0b1b30] text-[#edf3fb] border border-[rgba(146,178,224,0.22)]">
+              <div className="sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 bg-[#0b1b30]/96 backdrop-blur-md border-b border-[rgba(146,178,224,0.16)]">
+                <div className="font-mono-meta text-[0.72rem] uppercase tracking-[0.08em] text-[#92a7c4]">
+                  Case {selectedProject.index} — {selectedProject.category}
+                </div>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Close case study"
+                  className="inline-flex h-10 w-10 items-center justify-center text-[#edf3fb] hover:text-[#64dfd2] transition-colors cursor-pointer"
+                >
+                  <RiCloseLine size={22} />
+                </button>
+              </div>
+
+              <div className="p-6 sm:p-10 space-y-8">
+                <div className="space-y-3">
+                  <h3
+                    id="case-study-title"
+                    className="font-display font-light text-[clamp(2.2rem,4.5vw,3.5rem)] leading-[1.02] tracking-[-0.03em]"
+                  >
+                    {selectedProject.title}
+                  </h3>
+                  <p className="font-mono-meta text-[0.75rem] uppercase tracking-[0.08em] text-[#64dfd2]">
+                    {selectedProject.scope}
+                  </p>
+                </div>
+
+                <div
+                  className={`border border-[rgba(146,178,224,0.16)] overflow-clip ${
+                    selectedProject.imageTone === "light" ? "bg-[#eae7e1]" : "bg-[#081322]"
+                  }`}
+                >
+                  <div className="relative w-full aspect-[16/9]">
+                    <Image
+                      src={selectedProject.image}
+                      alt={`${selectedProject.title} full interface screenshot`}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 92vw, 820px"
+                      className="object-contain"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-2">
+                  <div className="md:col-span-7 space-y-4">
+                    <p className="text-[1.02rem] leading-[1.68] text-[#dbe6f5]">
+                      {selectedProject.detail}
+                    </p>
+                    <ul className="space-y-2.5 pt-2">
+                      {selectedProject.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-3 text-[0.9375rem] text-[#92a7c4]"
+                        >
+                          <span
+                            className="mt-2 h-1.5 w-1.5 rounded-full bg-[#64dfd2] shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="md:col-span-5 space-y-6 md:border-l md:border-[rgba(146,178,224,0.16)] md:pl-8">
+                    <div>
+                      <h4 className="font-mono-meta text-[0.7rem] uppercase tracking-[0.08em] text-[#92a7c4] mb-3">
+                        Stack
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedProject.tech.map((t) => (
+                          <span
+                            key={t}
+                            className="px-2.5 py-1 border border-[rgba(146,178,224,0.2)] font-mono-meta text-[0.72rem] text-[#edf3fb]"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-3 pt-2">
+                      <a
+                        href={selectedProject.links.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="m-btn btn-primary w-full justify-center gap-2"
+                      >
+                        <span className="m-btn__label" data-label="Visit live project">
+                          Visit live project
+                        </span>
+                        <RiArrowRightUpLine size={16} aria-hidden="true" />
+                      </a>
+                      {selectedProject.links.code && (
+                        <a
+                          href={selectedProject.links.code}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[rgba(146,178,224,0.28)] px-5 text-[0.9rem] text-[#edf3fb] hover:border-[#64dfd2] hover:text-[#64dfd2] transition-colors rounded-full"
+                        >
+                          <RiGithubLine size={17} aria-hidden="true" />
+                          <span>Inspect source code</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-6 border-t border-[rgba(146,178,224,0.16)] font-mono-meta text-[0.72rem] uppercase tracking-[0.08em]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedIndex(
+                        (selectedIndex - 1 + PROJECTS.length) % PROJECTS.length
+                      )
+                    }
+                    className="inline-flex items-center gap-2 text-[#92a7c4] hover:text-[#edf3fb] transition-colors py-2 cursor-pointer"
+                  >
+                    <RiArrowLeftLine size={15} />
+                    <span>Previous</span>
+                  </button>
+                  <span className="text-[#92a7c4]">
+                    {selectedProject.index} / {String(PROJECTS.length).padStart(2, "0")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedIndex((selectedIndex + 1) % PROJECTS.length)
+                    }
+                    className="inline-flex items-center gap-2 text-[#92a7c4] hover:text-[#edf3fb] transition-colors py-2 cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <RiArrowRightLine size={15} />
+                  </button>
                 </div>
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
