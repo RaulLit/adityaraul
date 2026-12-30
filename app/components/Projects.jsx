@@ -105,29 +105,29 @@ export default function Projects() {
   };
 
   return (
-    <section id="work" className="py-[var(--section-pad)] hairline-t">
+    <section id="work" className="py-[var(--section-pad)] relative">
       <div className="shell">
-        {/* Section header */}
+        {/* Section header floating serenely over Blue Hour ridge */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-14 lg:mb-20">
           <div className="lg:col-span-7">
-            <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.12em] text-[var(--accent)] mb-3">
+            <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)] mb-3 sky-text">
               Flagship & Shipped Systems
             </p>
             <h2
               data-split
-              className="font-display font-light text-[clamp(2.6rem,5.2vw,4.5rem)] leading-[1.02] tracking-[-0.03em] text-[var(--ink)]"
+              className="font-display font-light text-[clamp(2.8rem,5.4vw,4.75rem)] leading-[1.0] tracking-[-0.03em] text-[var(--ink)] sky-text"
             >
               Selected Work
             </h2>
           </div>
-          <p className="lg:col-span-5 text-[1rem] leading-[1.62] text-[var(--muted)] max-w-[34rem] lg:justify-self-end">
+          <p className="lg:col-span-5 text-[1rem] leading-[1.65] text-[#d2dced] max-w-[34rem] lg:justify-self-end sky-text">
             Production platforms, centralized authentication architecture, and
             independent experiments built across the LastBenchScholar ecosystem.
           </p>
         </div>
 
         {/* Flagship 01: LastBenchScholar */}
-        <article className="work-card p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-8">
+        <article className="alto-panel alto-panel-interactive p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-10">
           <div className="lg:col-span-7">
             <button
               type="button"
@@ -136,7 +136,7 @@ export default function Projects() {
               }}
               data-cursor="Open case"
               onClick={() => setSelectedIndex(0)}
-              className="block w-full text-left border border-[var(--line)] bg-[#0a1628] overflow-clip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+              className="block w-full text-left border border-[var(--line)] bg-[#091224] overflow-clip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
             >
               <div className="relative w-full aspect-[16/9]">
                 <Image
@@ -165,7 +165,7 @@ export default function Projects() {
               {flagshipLbs.tech.map((t) => (
                 <span
                   key={t}
-                  className="px-2.5 py-1 border border-[var(--line)] bg-[var(--bg)]/50 font-mono-meta text-[0.72rem] text-[var(--ink)]/90"
+                  className="px-2.5 py-1 border border-[var(--line)] bg-[#071022]/65 font-mono-meta text-[0.72rem] text-[var(--ink)]/92"
                 >
                   {t}
                 </span>
@@ -195,7 +195,7 @@ export default function Projects() {
         </article>
 
         {/* Flagship 02: Single Sign-On + Interactive Architecture Flow */}
-        <article className="work-card p-6 sm:p-8 lg:p-10 mb-14">
+        <article className="alto-panel alto-panel-interactive p-6 sm:p-8 lg:p-10 mb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-5 space-y-5">
               <div className="flex items-center justify-between font-mono-meta text-[0.72rem] uppercase tracking-[0.08em]">
@@ -209,7 +209,6 @@ export default function Projects() {
                 {flagshipSso.summary}
               </p>
 
-              {/* Framed real screenshot */}
               <button
                 type="button"
                 ref={(el) => {
@@ -217,7 +216,7 @@ export default function Projects() {
                 }}
                 data-cursor="Open case"
                 onClick={() => setSelectedIndex(1)}
-                className="block w-full text-left border border-[var(--line)] bg-[#eae7e1] overflow-clip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+                className="block w-full text-left border border-[var(--line)] bg-[#eae5dd] overflow-clip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
               >
                 <div className="relative w-full aspect-[16/9]">
                   <Image
@@ -251,7 +250,7 @@ export default function Projects() {
             </div>
 
             {/* Interactive 4-Step SSO Handshake Blueprint */}
-            <div className="lg:col-span-7 bg-[#081526] border border-[var(--line)] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <div className="lg:col-span-7 bg-[#081226]/78 border border-[var(--line)] p-6 sm:p-8 flex flex-col justify-between space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--line)]">
                 <span className="font-mono-meta text-[0.7rem] uppercase tracking-[0.1em] text-[var(--muted)]">
                   Architecture Walkthrough
@@ -261,7 +260,6 @@ export default function Projects() {
                 </span>
               </div>
 
-              {/* Step selector tabs */}
               <div
                 role="tablist"
                 aria-label="SSO authentication handshake steps"
@@ -297,10 +295,9 @@ export default function Projects() {
                 })}
               </div>
 
-              {/* Active step panel */}
               <div
                 role="tabpanel"
-                className="p-5 sm:p-6 border border-[var(--line)] bg-[#0c1d35]/80 space-y-3 min-h-[155px]"
+                className="p-5 sm:p-6 border border-[var(--line)] bg-[#0c1a36]/80 space-y-3 min-h-[155px]"
               >
                 <div className="flex items-center gap-3 text-[var(--accent)]">
                   <CurrentFlowIcon size={20} aria-hidden="true" />
@@ -316,7 +313,6 @@ export default function Projects() {
                 </p>
               </div>
 
-              {/* Connected visual chain */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 font-mono-meta text-[0.7rem] text-[var(--muted)]">
                 <span>Client App</span>
                 <span className="text-[var(--accent)]">→</span>
@@ -330,14 +326,17 @@ export default function Projects() {
           </div>
         </article>
 
-        {/* Shipped Works Grid (03–07) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Shipped Works Grid (03–07): Balanced 2-up + 3-up editorial rhythm (zero orphan slot) */}
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-7">
           {archiveProjects.map((project, offset) => {
             const realIdx = offset + 2;
+            const spanClass = offset < 2 ? "md:col-span-3" : "md:col-span-2";
+            const imgFit =
+              project.id === "mi-notez" ? "object-cover object-top" : "object-contain";
             return (
               <article
                 key={project.id}
-                className="work-card flex flex-col justify-between overflow-clip"
+                className={`alto-panel alto-panel-interactive flex flex-col justify-between overflow-clip ${spanClass}`}
               >
                 <div>
                   <button
@@ -348,7 +347,7 @@ export default function Projects() {
                     data-cursor="Open case"
                     onClick={() => setSelectedIndex(realIdx)}
                     className={`block w-full text-left border-b border-[var(--line)] overflow-clip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] ${
-                      project.imageTone === "light" ? "bg-[#eae7e1]" : "bg-[#0a1628]"
+                      project.imageTone === "light" ? "bg-[#eae5dd]" : "bg-[#091224]"
                     }`}
                   >
                     <div className="relative w-full aspect-[16/10]">
@@ -356,8 +355,12 @@ export default function Projects() {
                         src={project.image}
                         alt={`${project.title} preview`}
                         fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="work-card-img object-contain"
+                        sizes={
+                          offset < 2
+                            ? "(max-width: 768px) 100vw, 48vw"
+                            : "(max-width: 768px) 100vw, 33vw"
+                        }
+                        className={`work-card-img ${imgFit}`}
                       />
                     </div>
                   </button>
@@ -376,7 +379,7 @@ export default function Projects() {
                   </div>
                 </div>
 
-                <div className="px-6 pb-6 pt-2 flex items-center justify-between gap-4 border-t border-[var(--line)]/60">
+                <div className="px-6 pb-6 pt-3 flex items-center justify-between gap-4 border-t border-[var(--line)]/60">
                   <button
                     type="button"
                     onClick={() => setSelectedIndex(realIdx)}
@@ -422,21 +425,21 @@ export default function Projects() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="case-study-title"
-            className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#040b15]/82 backdrop-blur-sm p-4 sm:p-8"
+            className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#040a16]/82 backdrop-blur-sm p-4 sm:p-8"
             onClick={(e) => {
               if (e.target === e.currentTarget) closeModal();
             }}
           >
-            <div className="modal-panel relative w-full max-w-4xl max-h-[90svh] overflow-y-auto bg-[#0b1b30] text-[#edf3fb] border border-[rgba(146,178,224,0.22)]">
-              <div className="sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 bg-[#0b1b30]/96 backdrop-blur-md border-b border-[rgba(146,178,224,0.16)]">
-                <div className="font-mono-meta text-[0.72rem] uppercase tracking-[0.08em] text-[#92a7c4]">
+            <div className="modal-panel relative w-full max-w-4xl max-h-[90svh] overflow-y-auto bg-[#0b162d] text-[#f1f4f9] border border-[rgba(196,212,238,0.22)]">
+              <div className="sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 bg-[#0b162d]/96 backdrop-blur-md border-b border-[rgba(196,212,238,0.16)]">
+                <div className="font-mono-meta text-[0.72rem] uppercase tracking-[0.08em] text-[#b0bed6]">
                   Case {selectedProject.index} — {selectedProject.category}
                 </div>
                 <button
                   type="button"
                   onClick={closeModal}
                   aria-label="Close case study"
-                  className="inline-flex h-10 w-10 items-center justify-center text-[#edf3fb] hover:text-[#64dfd2] transition-colors cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center text-[#f1f4f9] hover:text-[#f0b36b] transition-colors cursor-pointer"
                 >
                   <RiCloseLine size={22} />
                 </button>
@@ -450,14 +453,14 @@ export default function Projects() {
                   >
                     {selectedProject.title}
                   </h3>
-                  <p className="font-mono-meta text-[0.75rem] uppercase tracking-[0.08em] text-[#64dfd2]">
+                  <p className="font-mono-meta text-[0.75rem] uppercase tracking-[0.08em] text-[#f0b36b]">
                     {selectedProject.scope}
                   </p>
                 </div>
 
                 <div
-                  className={`border border-[rgba(146,178,224,0.16)] overflow-clip ${
-                    selectedProject.imageTone === "light" ? "bg-[#eae7e1]" : "bg-[#081322]"
+                  className={`border border-[rgba(196,212,238,0.16)] overflow-clip ${
+                    selectedProject.imageTone === "light" ? "bg-[#eae5dd]" : "bg-[#071022]"
                   }`}
                 >
                   <div className="relative w-full aspect-[16/9]">
@@ -474,17 +477,17 @@ export default function Projects() {
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-2">
                   <div className="md:col-span-7 space-y-4">
-                    <p className="text-[1.02rem] leading-[1.68] text-[#dbe6f5]">
+                    <p className="text-[1.02rem] leading-[1.68] text-[#e1e8f5]">
                       {selectedProject.detail}
                     </p>
                     <ul className="space-y-2.5 pt-2">
                       {selectedProject.highlights.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-3 text-[0.9375rem] text-[#92a7c4]"
+                          className="flex items-start gap-3 text-[0.9375rem] text-[#b0bed6]"
                         >
                           <span
-                            className="mt-2 h-1.5 w-1.5 rounded-full bg-[#64dfd2] shrink-0"
+                            className="mt-2 h-1.5 w-1.5 rounded-full bg-[#f0b36b] shrink-0"
                             aria-hidden="true"
                           />
                           <span>{item}</span>
@@ -493,16 +496,16 @@ export default function Projects() {
                     </ul>
                   </div>
 
-                  <div className="md:col-span-5 space-y-6 md:border-l md:border-[rgba(146,178,224,0.16)] md:pl-8">
+                  <div className="md:col-span-5 space-y-6 md:border-l md:border-[rgba(196,212,238,0.16)] md:pl-8">
                     <div>
-                      <h4 className="font-mono-meta text-[0.7rem] uppercase tracking-[0.08em] text-[#92a7c4] mb-3">
+                      <h4 className="font-mono-meta text-[0.7rem] uppercase tracking-[0.08em] text-[#b0bed6] mb-3">
                         Stack
                       </h4>
                       <div className="flex flex-wrap gap-2">
                         {selectedProject.tech.map((t) => (
                           <span
                             key={t}
-                            className="px-2.5 py-1 border border-[rgba(146,178,224,0.2)] font-mono-meta text-[0.72rem] text-[#edf3fb]"
+                            className="px-2.5 py-1 border border-[rgba(196,212,238,0.2)] font-mono-meta text-[0.72rem] text-[#f1f4f9]"
                           >
                             {t}
                           </span>
@@ -527,7 +530,7 @@ export default function Projects() {
                           href={selectedProject.links.code}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[rgba(146,178,224,0.28)] px-5 text-[0.9rem] text-[#edf3fb] hover:border-[#64dfd2] hover:text-[#64dfd2] transition-colors rounded-full"
+                          className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[rgba(196,212,238,0.28)] px-5 text-[0.9rem] text-[#f1f4f9] hover:border-[#f0b36b] hover:text-[#f0b36b] transition-colors rounded-full"
                         >
                           <RiGithubLine size={17} aria-hidden="true" />
                           <span>Inspect source code</span>
@@ -537,7 +540,7 @@ export default function Projects() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-6 border-t border-[rgba(146,178,224,0.16)] font-mono-meta text-[0.72rem] uppercase tracking-[0.08em]">
+                <div className="flex items-center justify-between pt-6 border-t border-[rgba(196,212,238,0.16)] font-mono-meta text-[0.72rem] uppercase tracking-[0.08em]">
                   <button
                     type="button"
                     onClick={() =>
@@ -545,12 +548,12 @@ export default function Projects() {
                         (selectedIndex - 1 + PROJECTS.length) % PROJECTS.length
                       )
                     }
-                    className="inline-flex items-center gap-2 text-[#92a7c4] hover:text-[#edf3fb] transition-colors py-2 cursor-pointer"
+                    className="inline-flex items-center gap-2 text-[#b0bed6] hover:text-[#f1f4f9] transition-colors py-2 cursor-pointer"
                   >
                     <RiArrowLeftLine size={15} />
                     <span>Previous</span>
                   </button>
-                  <span className="text-[#92a7c4]">
+                  <span className="text-[#b0bed6]">
                     {selectedProject.index} / {String(PROJECTS.length).padStart(2, "0")}
                   </span>
                   <button
@@ -558,7 +561,7 @@ export default function Projects() {
                     onClick={() =>
                       setSelectedIndex((selectedIndex + 1) % PROJECTS.length)
                     }
-                    className="inline-flex items-center gap-2 text-[#92a7c4] hover:text-[#edf3fb] transition-colors py-2 cursor-pointer"
+                    className="inline-flex items-center gap-2 text-[#b0bed6] hover:text-[#f1f4f9] transition-colors py-2 cursor-pointer"
                   >
                     <span>Next</span>
                     <RiArrowRightLine size={15} />

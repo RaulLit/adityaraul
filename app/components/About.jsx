@@ -5,23 +5,20 @@ export default function About() {
   return (
     <section
       id="about"
-      className="py-[var(--section-pad)] hairline-t"
+      className="py-[var(--section-pad)] relative"
       aria-labelledby="about-heading"
     >
       <div className="shell">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Real candid conference portrait framed in navy */}
+        <div className="alto-panel p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Real candid conference portrait framed in midnight navy */}
           <div className="lg:col-span-5">
-            <figure
-              data-reveal="mask"
-              className="about-portrait relative overflow-clip border border-[var(--line)] bg-[var(--surface)]"
-            >
-              <div data-parallax="6" className="relative w-full aspect-[4/5]">
+            <figure className="about-portrait relative overflow-hidden border border-[var(--line)] bg-[#091326]">
+              <div className="relative w-full aspect-[4/5]">
                 <Image
                   src="/about_img.jpeg"
                   alt="Aditya Raul at a developer conference"
                   fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  sizes="(max-width: 1024px) 100vw, 38vw"
                   className="object-cover object-[42%_22%]"
                 />
               </div>
@@ -35,20 +32,19 @@ export default function About() {
           {/* Right reading essay + crisp fact grid */}
           <div className="lg:col-span-7 space-y-8 lg:pt-2">
             <div>
-              <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.12em] text-[var(--accent)] mb-3">
+              <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)] mb-3">
                 About
               </p>
               <h2
                 id="about-heading"
-                data-split
-                className="font-display font-light text-[clamp(2.4rem,4.6vw,3.9rem)] leading-[1.04] tracking-[-0.03em] text-[var(--ink)]"
+                className="font-display font-light text-[clamp(2.4rem,4.6vw,3.9rem)] leading-[1.12] tracking-[-0.03em] text-[var(--ink)]"
               >
                 Engineer first, curious across crafts
               </h2>
             </div>
 
             <div className="space-y-5 text-[1.02rem] leading-[1.72] text-[var(--muted)] max-w-[39rem]">
-              <p className="text-[var(--ink)]/92 text-[1.1rem] leading-[1.65]">
+              <p className="text-[var(--ink)]/95 text-[1.1rem] leading-[1.65]">
                 I build web platforms, mobile applications, and identity systems
                 from Navi Mumbai—focused on turning everyday friction into
                 quiet, dependable software.

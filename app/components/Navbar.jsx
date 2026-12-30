@@ -108,13 +108,13 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile full-screen editorial menu */}
+      {/* Mobile full-screen alpine menu */}
       {menuOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Navigation menu"
-          className="modal-backdrop fixed inset-0 z-50 flex flex-col justify-between bg-[#071324] text-[#edf3fb] px-6 py-5"
+          className="modal-backdrop fixed inset-0 z-50 flex flex-col justify-between bg-[#071124] text-[#f1f4f9] px-6 py-5"
         >
           <div className="flex items-center justify-between h-[var(--header-h)] -mt-5">
             <span className="text-[0.95rem] font-medium tracking-[-0.02em]">
@@ -124,7 +124,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setMenuOpen(false)}
               aria-label="Close navigation menu"
-              className="inline-flex h-11 w-11 items-center justify-center -mr-2 text-[#edf3fb]"
+              className="inline-flex h-11 w-11 items-center justify-center -mr-2 text-[#f1f4f9]"
             >
               <RiCloseLine size={24} />
             </button>
@@ -136,19 +136,19 @@ export default function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleNav(e, link.href)}
-                className="font-display text-[2.75rem] leading-[1.1] tracking-[-0.03em] py-2 border-b border-white/10 text-[#edf3fb] hover:text-[#64dfd2] transition-colors"
+                className="font-display text-[2.75rem] leading-[1.1] tracking-[-0.03em] py-2 border-b border-white/10 text-[#f1f4f9] hover:text-[#f0b36b] transition-colors"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center justify-between text-xs font-mono-meta text-[#92a7c4] pt-6">
+          <div className="flex items-center justify-between text-xs font-mono-meta text-[#b0bed6] pt-6">
             <a
               href={SITE.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[#edf3fb]"
+              className="inline-flex items-center gap-1 text-[#f1f4f9]"
             >
               Resume PDF
               <RiArrowRightUpLine size={14} />

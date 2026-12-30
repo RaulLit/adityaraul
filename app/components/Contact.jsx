@@ -72,10 +72,10 @@ export default function Contact() {
           {/* Left invitation column */}
           <div className="lg:col-span-5 space-y-10">
             <div className="space-y-5">
-              <h2 className="font-display font-light text-[clamp(2.8rem,5.4vw,4.75rem)] leading-[0.98] tracking-[-0.03em] text-[#edf3fb]">
+              <h2 className="font-display font-light text-[clamp(2.8rem,5.4vw,4.75rem)] leading-[0.98] tracking-[-0.03em] text-[#f1f4f9]">
                 Start a conversation
               </h2>
-              <p className="text-[1.02rem] leading-[1.68] text-[#92a7c4] max-w-[30rem]">
+              <p className="text-[1.02rem] leading-[1.68] text-[#b0bed6] max-w-[30rem]">
                 Open to full-stack engineering roles, SSO architecture work, and
                 thoughtful collaborations. Send a note or reach out directly.
               </p>
@@ -83,21 +83,21 @@ export default function Contact() {
 
             <div className="space-y-4 hairline-t pt-6">
               <div className="flex flex-col gap-1">
-                <span className="font-mono-meta text-[0.68rem] uppercase tracking-[0.08em] text-[#92a7c4]">
+                <span className="font-mono-meta text-[0.68rem] uppercase tracking-[0.08em] text-[#b0bed6]">
                   Email
                 </span>
                 <a
                   href={`mailto:${SITE.email}`}
-                  className="m-link text-[1.05rem] text-[#edf3fb] hover:text-[#64dfd2] transition-colors w-fit"
+                  className="m-link text-[1.05rem] text-[#f1f4f9] hover:text-[#f0b36b] transition-colors w-fit"
                 >
                   {SITE.email}
                 </a>
               </div>
               <div className="flex flex-col gap-1 pt-2">
-                <span className="font-mono-meta text-[0.68rem] uppercase tracking-[0.08em] text-[#92a7c4]">
+                <span className="font-mono-meta text-[0.68rem] uppercase tracking-[0.08em] text-[#b0bed6]">
                   Location
                 </span>
-                <span className="text-[1rem] text-[#edf3fb]">
+                <span className="text-[1rem] text-[#f1f4f9]">
                   {SITE.location}
                 </span>
               </div>
@@ -118,7 +118,7 @@ export default function Contact() {
               <button
                 type="button"
                 onClick={() => setDonateOpen(true)}
-                className="m-btn btn-outline gap-2 !text-[#edf3fb] !border-[rgba(146,178,224,0.32)] hover:!border-[#64dfd2]"
+                className="m-btn btn-outline gap-2 !text-[#f1f4f9] !border-[rgba(196,212,238,0.30)] hover:!border-[#f0b36b]"
               >
                 <RiHeartLine size={16} aria-hidden="true" />
                 <span className="m-btn__label" data-label="Support my work">
@@ -127,14 +127,14 @@ export default function Contact() {
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 font-mono-meta text-[0.72rem] uppercase tracking-[0.07em] text-[#92a7c4]">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 font-mono-meta text-[0.72rem] uppercase tracking-[0.07em] text-[#b0bed6]">
               {SITE.socials.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#64dfd2] transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#f0b36b] transition-colors"
                 >
                   <span>{social.label}</span>
                   <RiArrowRightUpLine size={13} aria-hidden="true" />

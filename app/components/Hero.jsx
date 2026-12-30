@@ -1,21 +1,22 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import dynamic from "next/dynamic";
-import { RiArrowDownLine, RiStackLine } from "@remixicon/react";
+import {
+  RiArrowDownLine,
+  RiPauseLine,
+  RiPlayLine,
+} from "@remixicon/react";
 import { SITE } from "@/lib/portfolio-data";
+import { useAlto } from "./AltoContext";
 
-const HeroScene3D = dynamic(() => import("./HeroScene3D"), {
-  ssr: false,
-});
+const MOODS = [
+  { id: "journey", label: "Journey" },
+  { id: "twilight", label: "Twilight" },
+  { id: "alpenglow", label: "Alpenglow" },
+  { id: "midnight", label: "Midnight" },
+];
 
 export default function Hero() {
-  const [exploded, setExploded] = useState(false);
-  const [sceneReady, setSceneReady] = useState(false);
-
-  const handleSceneReady = useCallback(() => {
-    setSceneReady(true);
-  }, []);
+  const { mood, setMood, paused, setPaused } = useAlto();
 
   const scrollTo = (e, selector) => {
     e.preventDefault();
@@ -28,27 +29,26 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="hero-navy-ground relative min-h-[100svh] flex flex-col justify-between pt-[calc(var(--header-h)+1.5rem)] pb-8 overflow-x-clip"
-      aria-label="Introduction and interactive 3D optical identity sculpture"
+      className="relative min-h-[100svh] flex flex-col justify-between pt-[calc(var(--header-h)+2.5rem)] pb-8 overflow-x-clip"
+      aria-label="Introduction overlooking a live 3D alpine landscape"
     >
-      <div className="shell flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center py-8 lg:py-0">
-        {/* Left editorial typography — painted immediately from frame one */}
-        <div className="lg:col-span-6 xl:col-span-6 relative z-10 flex flex-col gap-6 lg:gap-8">
-          <div data-hero-text>
-            <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)] mb-5">
-              Full-Stack Developer · SSO Architect
-            </p>
-            <h1 className="font-display font-light text-[clamp(3.6rem,8.4vw,7.75rem)] leading-[0.94] tracking-[-0.035em] text-[var(--ink)] [text-wrap:balance]">
-              Aditya Raul
-            </h1>
-            <p className="mt-6 max-w-[33rem] text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-[1.58] text-[var(--muted)]">
-              Architecting reliable web platforms, Single Sign-On systems, and
-              thoughtful visual experiences. Founder of LastBenchScholar, based
-              in Navi Mumbai.
-            </p>
-          </div>
+      {/* Open panoramic layout: left editorial column, right open vista revealing chalet, bunting, moon & peaks */}
+      <div className="shell flex-1 flex flex-col justify-center py-8 lg:py-0">
+        <div className="max-w-[38rem]" data-hero-text>
+          <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.16em] text-[var(--accent)] mb-5 sky-text">
+            Full-Stack Developer · SSO Architect
+          </p>
 
-          <div className="flex flex-wrap items-center gap-5 pt-2">
+          <h1 className="font-display font-light text-[clamp(3.75rem,9vw,8rem)] leading-[0.92] tracking-[-0.038em] text-[var(--ink)] [text-wrap:balance] sky-text">
+            Aditya Raul
+          </h1>
+
+          <p className="mt-6 max-w-[32rem] text-[clamp(1.0625rem,1.45vw,1.22rem)] leading-[1.6] text-[#dce4f2] sky-text">
+            Designing calm, reliable web platforms and centralized Single
+            Sign-On systems. Founder of LastBenchScholar, based in Navi Mumbai.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-6 pt-9">
             <a
               href="#work"
               data-magnetic="0.2"
@@ -62,55 +62,73 @@ export default function Hero() {
             <a
               href="#contact"
               onClick={(e) => scrollTo(e, "#contact")}
-              className="m-link text-[0.95rem] text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
+              className="m-link text-[0.95rem] text-[var(--ink)] hover:text-[var(--accent)] transition-colors sky-text"
             >
               Start a conversation
             </a>
           </div>
         </div>
-
-        {/* Right stage: interactive 3D Optical Identity Monolith */}
-        <div className="lg:col-span-6 xl:col-span-6 relative flex flex-col items-center justify-center">
-          <div className="relative w-full h-[360px] sm:h-[460px] lg:h-[600px]">
-            <HeroScene3D exploded={exploded} onReady={handleSceneReady} />
-          </div>
-
-          {/* Explicit keyboard-accessible hardware inspection control */}
-          <div className="flex items-center justify-between w-full max-w-[26rem] lg:max-w-[30rem] px-1 -mt-2 relative z-10">
-            <span className="font-mono-meta text-[0.68rem] uppercase tracking-[0.08em] text-[var(--muted)]">
-              {sceneReady ? "Move pointer to orient" : "Identity · Aperture"}
-            </span>
-            <button
-              type="button"
-              onClick={() => setExploded((v) => !v)}
-              aria-pressed={exploded}
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] rounded-full border border-[var(--line-strong)] bg-[var(--surface)]/75 text-[0.72rem] font-mono-meta uppercase tracking-[0.07em] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
-            >
-              <RiStackLine size={14} aria-hidden="true" />
-              <span>{exploded ? "Assemble layers" : "Explode layers"}</span>
-            </button>
-          </div>
-        </div>
       </div>
 
-      {/* Calm architectural metadata bar */}
-      <div className="shell relative z-10 pt-4">
-        <div className="hairline-t pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono-meta text-[0.72rem] uppercase tracking-[0.08em] text-[var(--muted)]">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+      {/* Bottom alpine horizon bar: coordinates, Sky Mood selector, Pause ambient motion, scroll cue */}
+      <div className="shell relative z-10 pt-6">
+        <div className="hairline-t pt-5 flex flex-col md:flex-row md:items-center justify-between gap-4 font-mono-meta text-[0.7rem] uppercase tracking-[0.08em]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#d2dced] sky-text">
             <span>{SITE.location}</span>
             <span className="hidden sm:inline text-[var(--line-strong)]" aria-hidden="true">
               /
             </span>
             <span>{SITE.coordinates}</span>
           </div>
-          <a
-            href="#work"
-            onClick={(e) => scrollTo(e, "#work")}
-            className="inline-flex items-center gap-2 text-[var(--ink)] hover:text-[var(--accent)] transition-colors w-fit"
-          >
-            <span>Scroll to work</span>
-            <RiArrowDownLine size={14} aria-hidden="true" />
-          </a>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Accessible Sky Time-of-Day Mood Control */}
+            <div
+              role="group"
+              aria-label="Sky atmosphere mood"
+              className="inline-flex items-center p-1 rounded-full bg-[#071124]/65 border border-[var(--line-strong)] backdrop-blur-md"
+            >
+              {MOODS.map((m) => {
+                const active = mood === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setMood(m.id)}
+                    aria-pressed={active}
+                    className={`px-2 sm:px-3 py-1.5 min-h-[30px] rounded-full text-[0.6rem] sm:text-[0.66rem] uppercase tracking-[0.06em] sm:tracking-[0.08em] transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[var(--accent)] text-[var(--accent-ink)] font-medium"
+                        : "text-[#c8d4e8] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Required ambient motion pause/play control */}
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-pressed={paused}
+              aria-label={paused ? "Resume background motion" : "Pause background motion"}
+              title={paused ? "Resume scene motion" : "Pause scene motion"}
+              className="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-[#071124]/65 border border-[var(--line-strong)] backdrop-blur-md text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+            >
+              {paused ? <RiPlayLine size={15} /> : <RiPauseLine size={15} />}
+            </button>
+
+            <a
+              href="#work"
+              onClick={(e) => scrollTo(e, "#work")}
+              className="hidden sm:inline-flex items-center gap-1.5 pl-2 text-[var(--ink)] hover:text-[var(--accent)] transition-colors sky-text"
+            >
+              <span>Descend</span>
+              <RiArrowDownLine size={14} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </section>

@@ -20,7 +20,7 @@ html.lenis, html.lenis body { height: auto }
 
 /* ---------- Scroll reveals (hidden only when html.motion) ---------- */
 html.motion [data-split]:not(.is-ready) { visibility: hidden }
-.m-line { padding-bottom: .14em; margin-bottom: -.14em }   /* keeps g, y, p from being cut by the mask */
+.m-line { padding-bottom: .24em; margin-bottom: -.24em }   /* keeps g, y, p, f from being cut by the mask */
 html.motion [data-reveal="mask"]:not(.is-ready) { clip-path: inset(100% 0 0 0) }
 html.motion [data-reveal="group"]:not(.is-ready) > * { opacity: 0 }
 
@@ -34,8 +34,8 @@ html.motion [data-reveal="group"]:not(.is-ready) > * { opacity: 0 }
 @keyframes m-settle { from { transform: scale(1.08) } }
 
 /* ---------- Parallax frame ---------- */
-[data-parallax] { overflow: clip }
-[data-parallax] > :first-child { display: block; width: 100%; height: 100%; object-fit: cover }
+[data-parallax] { overflow: hidden }
+[data-parallax] > :first-child { display: block; width: 100%; height: 100% }
 
 /* ---------- Section transition: cover ----------
    .m-cover > .m-cover__under(.m-cover__inner) + .m-cover__over

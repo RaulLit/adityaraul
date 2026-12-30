@@ -11,10 +11,10 @@ export default function Footer() {
   };
 
   return (
-    <footer className="border-t border-[rgba(146,178,224,0.16)] py-8">
-      <div className="shell flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono-meta text-[0.72rem] uppercase tracking-[0.07em] text-[#92a7c4]">
+    <footer className="border-t border-[rgba(196,212,238,0.16)] py-8">
+      <div className="shell flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono-meta text-[0.72rem] uppercase tracking-[0.07em] text-[#b0bed6]">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <span className="text-[#edf3fb]">{SITE.name}</span>
+          <span className="text-[#f1f4f9]">{SITE.name}</span>
           <span>© {new Date().getFullYear()}</span>
           <span>{SITE.coordinates}</span>
         </div>
@@ -22,7 +22,7 @@ export default function Footer() {
         <a
           href="#home"
           onClick={scrollToTop}
-          className="inline-flex items-center gap-1.5 text-[#edf3fb] hover:text-[#64dfd2] transition-colors"
+          className="inline-flex items-center gap-1.5 text-[#f1f4f9] hover:text-[#f0b36b] transition-colors"
         >
           <span>Back to top</span>
           <RiArrowUpLine size={14} aria-hidden="true" />

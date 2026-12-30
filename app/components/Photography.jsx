@@ -74,10 +74,10 @@ export default function Photography() {
       aria-labelledby="photography-heading"
       className="relative"
     >
-      {/* Signature Shutter-Aperture Transition: Obsidian slats open onto monochrome rain */}
+      {/* Signature Shutter-Aperture Transition: Midnight slats open onto monochrome rain */}
       <div
         data-shutter
-        className="shutter-frame w-full h-[78svh] sm:h-[90svh] bg-[#071324]"
+        className="shutter-frame w-full h-[78svh] sm:h-[90svh] bg-[#071124]"
       >
         <div className="shutter-media w-full h-full">
           <Image
@@ -107,10 +107,10 @@ export default function Photography() {
         </div>
       </div>
 
-      {/* Archival Paper Gallery Theme Shift */}
+      {/* Alpine Morning Mist Gallery Theme Shift (opaque sheet hands off cleanly from 3D sky) */}
       <div
         data-theme-to="paper"
-        className="py-[var(--section-pad)] text-[var(--ink)]"
+        className="mist-gallery-sheet py-[var(--section-pad)] text-[var(--ink)]"
       >
         <div className="shell">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 lg:mb-24">
@@ -155,10 +155,7 @@ export default function Photography() {
                   onClick={() => setLightboxIdx(1)}
                   className="photo-plate group block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
                 >
-                  <div
-                    data-parallax="6"
-                    className="photo-mat relative w-full aspect-[3/4]"
-                  >
+                  <div className="photo-mat relative w-full aspect-[3/4]">
                     <Image
                       src={galleryPlates[0].src}
                       alt={galleryPlates[0].alt}
@@ -188,10 +185,7 @@ export default function Photography() {
                   onClick={() => setLightboxIdx(2)}
                   className="photo-plate group block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
                 >
-                  <div
-                    data-parallax="5"
-                    className="photo-mat relative w-full aspect-[16/10]"
-                  >
+                  <div className="photo-mat relative w-full aspect-[16/10]">
                     <Image
                       src={galleryPlates[1].src}
                       alt={galleryPlates[1].alt}
@@ -224,10 +218,7 @@ export default function Photography() {
                   onClick={() => setLightboxIdx(3)}
                   className="photo-plate group block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
                 >
-                  <div
-                    data-parallax="6"
-                    className="photo-mat relative w-full aspect-[16/10]"
-                  >
+                  <div className="photo-mat relative w-full aspect-[16/10]">
                     <Image
                       src={galleryPlates[2].src}
                       alt={galleryPlates[2].alt}
@@ -361,7 +352,7 @@ export default function Photography() {
             role="dialog"
             aria-modal="true"
             aria-label={`Photograph: ${activePhoto.title}`}
-            className="modal-backdrop fixed inset-0 z-[100] flex flex-col justify-between bg-[#050e1b]/96 text-[#edf3fb] p-5 sm:p-8"
+            className="modal-backdrop fixed inset-0 z-[100] flex flex-col justify-between bg-[#050c1a]/96 text-[#f1f4f9] p-5 sm:p-8"
             onClick={(e) => {
               if (e.target === e.currentTarget) closeLightbox();
             }}
@@ -374,7 +365,7 @@ export default function Photography() {
                 type="button"
                 onClick={closeLightbox}
                 aria-label="Close photograph viewer"
-                className="inline-flex h-10 w-10 items-center justify-center text-[#f2efe9] hover:text-[#c9b99f] transition-colors cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center text-[#f1f4f9] hover:text-[#f0b36b] transition-colors cursor-pointer"
               >
                 <RiCloseLine size={24} />
               </button>

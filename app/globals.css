@@ -2,43 +2,48 @@
 @import "tw-animate-css";
 @import "./motion.css";
 
-/* ---- Design Tokens: Deep Midnight Navy & Archival Paper ---- */
+/* ---- Design Tokens: Alto Midnight Navy & Lantern Amber (ZERO Teal) ---- */
 :root,
 html[data-theme="navy"] {
-  --bg: #071324;
-  --surface: #0d1e36;
-  --surface-elevated: #122744;
-  --ink: #edf3fb;
-  --muted: #92a7c4;
-  --line: rgba(146, 178, 224, 0.16);
-  --line-strong: rgba(146, 178, 224, 0.32);
-  --accent: #64dfd2;
-  --accent-soft: rgba(100, 223, 210, 0.12);
-  --accent-ink: #061320;
-  --warm: #e5c9a1;
-  --m-accent: #64dfd2;
-  --m-cursor-bg: #64dfd2;
-  --m-cursor-ink: #061320;
+  --bg: #071124;
+  --surface: rgba(8, 17, 36, 0.88);
+  --surface-solid: #0a152b;
+  --surface-elevated: rgba(14, 27, 54, 0.92);
+  --ink: #f1f4f9;
+  --muted: #b0bed6;
+  --line: rgba(196, 212, 238, 0.16);
+  --line-strong: rgba(196, 212, 238, 0.30);
+  --accent: #f0b36b;          /* Warm Alto Lantern Amber */
+  --accent-hover: #f7cca0;    /* Soft Golden Glow */
+  --accent-soft: rgba(240, 179, 107, 0.14);
+  --accent-ink: #0b1322;
+  --dusk: #cf8d8e;            /* Dusk Rose (subtle atmospheric accent) */
+  --m-accent: #f0b36b;
+  --m-cursor-bg: #f0b36b;
+  --m-cursor-ink: #0b1322;
 }
 
+/* Alpine Morning Mist clearing for Photography gallery */
 html[data-theme="paper"] {
-  --bg: #f2efe9;
-  --surface: #e7e2d9;
-  --surface-elevated: #ddd7cc;
-  --ink: #0e0f11;
-  --muted: #565148;
-  --line: rgba(14, 15, 17, 0.14);
-  --line-strong: rgba(14, 15, 17, 0.28);
-  --accent: #6b583d;
-  --accent-soft: rgba(107, 88, 61, 0.12);
-  --accent-ink: #f2efe9;
-  --warm: #6b583d;
-  --m-accent: #6b583d;
-  --m-cursor-bg: #0e0f11;
-  --m-cursor-ink: #f2efe9;
+  --bg: #efeae3;
+  --surface: #e5ded4;
+  --surface-solid: #e5ded4;
+  --surface-elevated: #dad2c6;
+  --ink: #0d1729;
+  --muted: #4b5466;
+  --line: rgba(13, 23, 41, 0.14);
+  --line-strong: rgba(13, 23, 41, 0.28);
+  --accent: #8a5620;          /* Antique Bronze — zero teal */
+  --accent-hover: #6e4318;
+  --accent-soft: rgba(138, 86, 32, 0.12);
+  --accent-ink: #efeae3;
+  --dusk: #8a5620;
+  --m-accent: #8a5620;
+  --m-cursor-bg: #0d1729;
+  --m-cursor-ink: #efeae3;
 }
 
-/* ---- Weighted / Calm Motion Tempo ---- */
+/* ---- Calm Motion Tempo ---- */
 :root {
   --m-tap: 140ms;
   --m-micro: 220ms;
@@ -58,17 +63,17 @@ html[data-theme="paper"] {
 @property --surface {
   syntax: "<color>";
   inherits: true;
-  initial-value: #0d1e36;
+  initial-value: #0b162d;
 }
 @property --line {
   syntax: "<color>";
   inherits: true;
-  initial-value: rgba(146, 178, 224, 0.16);
+  initial-value: rgba(196, 212, 238, 0.16);
 }
 @property --muted {
   syntax: "<color>";
   inherits: true;
-  initial-value: #92a7c4;
+  initial-value: #b0bed6;
 }
 @property --shutter-open {
   syntax: "<percentage>";
@@ -80,28 +85,38 @@ html {
   transition:
     --bg 700ms var(--m-hover),
     --ink 420ms var(--m-hover),
-    --surface 700ms var(--m-hover),
     --muted 420ms var(--m-hover),
     --line 500ms var(--m-hover);
-  background-color: var(--bg);
+  background-color: #071124;
   color: var(--ink);
   overflow-x: clip;
 }
 
 body {
   font-family: var(--font-sans), "DM Sans", system-ui, -apple-system, sans-serif;
-  background-color: var(--bg);
+  background-color: transparent;
   color: var(--ink);
   overflow-x: clip;
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle architectural navy lighting backdrop for hero only */
-.hero-navy-ground {
+/* Instant painterly Alto fallback poster beneath WebGL canvas */
+.alto-fallback-poster {
+  background: linear-gradient(
+    180deg,
+    #060c1f 0%,
+    #1b2e5b 42%,
+    #5f5074 70%,
+    #a87170 86%,
+    #1a2747 100%
+  );
+}
+
+/* Delicate readability scrim: lets 60% twilight/alpenglow sky glow cleanly */
+.alto-readability-scrim {
   background:
-    radial-gradient(ellipse 68% 62% at 72% 48%, rgba(28, 72, 128, 0.34) 0%, rgba(11, 29, 56, 0.16) 42%, transparent 74%),
-    radial-gradient(ellipse 46% 42% at 24% 82%, rgba(100, 223, 210, 0.06) 0%, transparent 70%),
-    linear-gradient(180deg, #071324 0%, #08162a 68%, #071324 100%);
+    radial-gradient(ellipse 62% 62% at 20% 42%, rgba(5, 11, 26, 0.30) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(5, 10, 24, 0.22) 0%, rgba(5, 10, 24, 0.0) 34%, rgba(5, 10, 24, 0.14) 80%, rgba(4, 9, 20, 0.42) 100%);
 }
 
 /* Typography utilities */
@@ -135,13 +150,41 @@ body {
   border-bottom: 1px solid var(--line);
 }
 
+/* Atmospheric frosted alpine panels — crisp high-contrast surfaces letting the 3D peaks breathe around them */
+.alto-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  transition: border-color 360ms var(--m-hover), background-color 360ms var(--m-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .alto-panel-interactive:hover {
+    border-color: rgba(240, 179, 107, 0.44);
+    background-color: var(--surface-elevated);
+  }
+  .alto-panel-interactive:hover .work-card-img {
+    transform: scale(1.03);
+  }
+}
+
+.work-card-img {
+  transition: transform 800ms var(--m-out);
+}
+
+/* Subtle moody text shadow strictly for raw headline/body sitting directly over live 3D sky */
+.sky-text {
+  text-shadow: 0 2px 24px rgba(4, 9, 22, 0.58);
+}
+
 /* Primary & secondary buttons compatible with .m-btn rolling labels */
 .btn-primary {
   --m-btn-ink: var(--accent-ink);
   background-color: var(--accent);
   color: var(--accent-ink);
   min-height: 46px;
-  padding: 0 1.65rem;
+  padding: 0 1.7rem;
   border-radius: 999px;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -151,16 +194,18 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
-    background-color: #edf3fb;
-    border-color: #edf3fb;
-    color: #071324;
-    --m-btn-ink: #071324;
+    background-color: #f6ede0;
+    border-color: #f6ede0;
+    color: #0b1322;
+    --m-btn-ink: #0b1322;
   }
 }
 
 .btn-outline {
   --m-btn-ink: var(--ink);
-  background-color: transparent;
+  background-color: rgba(7, 15, 32, 0.46);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: var(--ink);
   min-height: 46px;
   padding: 0 1.5rem;
@@ -186,52 +231,31 @@ html[data-cursor-form="caption"] .m-cursor__dot {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.4rem 0.72rem;
+  padding: 0.4rem 0.75rem;
   border-radius: 2px;
   background: var(--m-cursor-bg);
   color: var(--m-cursor-ink);
-  box-shadow: 0 10px 28px rgba(3, 9, 20, 0.35);
+  box-shadow: 0 10px 28px rgba(3, 8, 20, 0.42);
 }
 
-/* Header */
+/* Header — always gains opaque frosted backing once scrolled so links never clash with cards underneath */
 .site-header {
   height: var(--header-h);
   border-bottom: 1px solid transparent;
   transition:
     transform var(--m-ui) var(--m-out),
-    background-color 300ms var(--m-hover),
-    border-color 300ms var(--m-hover);
+    background-color 280ms var(--m-hover),
+    border-color 280ms var(--m-hover);
 }
 
 .site-header.is-scrolled {
-  background-color: color-mix(in srgb, var(--bg) 98%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background-color: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom-color: var(--line);
 }
 
-/* Refined work card hover (single clean internal image scale + hairline shift) */
-.work-card {
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  transition: border-color 360ms var(--m-hover), background-color 360ms var(--m-hover);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .work-card:hover {
-    border-color: rgba(100, 223, 210, 0.4);
-    background-color: var(--surface-elevated);
-  }
-  .work-card:hover .work-card-img {
-    transform: scale(1.03);
-  }
-}
-
-.work-card-img {
-  transition: transform 800ms var(--m-out);
-}
-
-/* Custom shutter-slat mask overlay for the signature photography transition (preserved!) */
+/* Bespoke shutter-slat mask overlay for the Morning Mist Photography clearing */
 .shutter-frame {
   position: relative;
   overflow: clip;
@@ -250,8 +274,8 @@ html.motion .shutter-slats {
   z-index: 2;
   background-image: repeating-linear-gradient(
     90deg,
-    #071324 0,
-    #071324 calc(100% - var(--shutter-open)),
+    #071124 0,
+    #071124 calc(100% - var(--shutter-open)),
     transparent calc(100% - var(--shutter-open)),
     transparent 100%
   );
@@ -264,22 +288,36 @@ html.motion .shutter-slats {
   }
 }
 
-/* Subtle navy-tinted editorial portrait treatment */
+/* Opaque Morning Mist gallery sheet inside .m-cover__under so 3D canvas cleanly hands off */
+.mist-gallery-sheet {
+  background-color: #efeae3;
+  color: #0d1729;
+  --bg: #efeae3;
+  --surface: #e5ded4;
+  --ink: #0d1729;
+  --muted: #4b5466;
+  --line: rgba(13, 23, 41, 0.14);
+  --line-strong: rgba(13, 23, 41, 0.28);
+  --accent: #8a5620;
+  --accent-ink: #efeae3;
+}
+
+/* Subtle warm-tinted editorial portrait treatment */
 .about-portrait img {
-  filter: contrast(1.04) saturate(0.94);
+  filter: contrast(1.04) saturate(0.92);
   transition: transform 900ms var(--m-out), filter 700ms var(--m-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .about-portrait:hover img {
     transform: scale(1.03);
-    filter: contrast(1.06) saturate(1.02);
+    filter: contrast(1.06) saturate(1.0);
   }
 }
 
-/* Gallery photo hover (preserved!) */
+/* Gallery photo hover (clean inner scale without conflicting with scroll transforms) */
 .photo-mat {
-  overflow: clip;
+  overflow: hidden;
   background-color: var(--surface);
 }
 
@@ -294,7 +332,7 @@ html.motion .shutter-slats {
   }
 }
 
-/* Hairline underline form inputs (preserved!) */
+/* Hairline underline form inputs */
 .editorial-input {
   width: 100%;
   background: transparent;
@@ -349,19 +387,20 @@ html.motion .shutter-slats {
   }
 }
 
-/* Contact & Footer cover section — Deep Midnight Navy sliding cleanly over Archival Paper */
+/* Contact & Footer cover section — Starlit Lantern Night Refuge sliding over Morning Mist */
 .contact-cover-over {
   background:
-    radial-gradient(ellipse 60% 55% at 15% 15%, rgba(28, 72, 128, 0.24) 0%, transparent 70%),
-    #071324;
-  color: #edf3fb;
-  --bg: #071324;
-  --surface: #0d1e36;
-  --surface-elevated: #122744;
-  --ink: #edf3fb;
-  --muted: #92a7c4;
-  --line: rgba(146, 178, 224, 0.16);
-  --line-strong: rgba(146, 178, 224, 0.32);
-  --accent: #64dfd2;
-  --accent-ink: #061320;
+    radial-gradient(ellipse 56% 52% at 14% 20%, rgba(240, 179, 107, 0.08) 0%, transparent 66%),
+    radial-gradient(ellipse 68% 62% at 88% 82%, rgba(34, 54, 102, 0.34) 0%, transparent 72%),
+    #071124;
+  color: #f1f4f9;
+  --bg: #071124;
+  --surface: #0e1c36;
+  --surface-elevated: #15284a;
+  --ink: #f1f4f9;
+  --muted: #b0bed6;
+  --line: rgba(196, 212, 238, 0.16);
+  --line-strong: rgba(196, 212, 238, 0.30);
+  --accent: #f0b36b;
+  --accent-ink: #0b1322;
 }

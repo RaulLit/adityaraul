@@ -2,6 +2,7 @@ import { DM_Sans, Newsreader, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "@/components/ui/sonner";
 import MotionProvider from "./providers/MotionProvider";
+import { AltoProvider } from "./components/AltoContext";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -101,7 +102,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#071324",
+  themeColor: "#071124",
   width: "device-width",
   initialScale: 1,
 };
@@ -180,7 +181,9 @@ export default function RootLayout({ children }) {
           </>
         )}
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-        <MotionProvider>{children}</MotionProvider>
+        <AltoProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </AltoProvider>
         <Toaster closeButton duration={10000} />
       </body>
     </html>

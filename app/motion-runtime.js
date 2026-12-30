@@ -148,17 +148,23 @@ function setupReveals(gsap, late) {
 function setupParallax(gsap, wide) {
   const k = wide ? 1 : 0.5;
   all("[data-parallax]").forEach((el) => {
-    const a = Math.min(parseFloat(el.dataset.parallax) || 7, 16) * k;
+    const a = Math.min(parseFloat(el.dataset.parallax) || 5, 10) * k;
     const media = el.firstElementChild;
     if (!media) return;
+    // Bounded smooth pixel/percent shift inside oversized frame to prevent blank gaps
     gsap.fromTo(
       media,
-      { yPercent: -a, scale: 1 + (2 * a) / 100 },
+      { yPercent: -a * 0.5, scale: 1.12 },
       {
-        yPercent: a,
-        scale: 1 + (2 * a) / 100,
+        yPercent: a * 0.5,
+        scale: 1.12,
         ease: "none",
-        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
+        scrollTrigger: {
+          trigger: el,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
       }
     );
   });
@@ -285,14 +291,15 @@ function setupHeader(on) {
   if (!h) return;
   let last = window.scrollY;
   h.classList.remove("is-away");
-  h.classList.toggle("is-scrolled", window.scrollY > 48);
+  const syncScrolled = () => h.classList.toggle("is-scrolled", window.scrollY > 32);
+  syncScrolled();
 
   on(
     window,
     "scroll",
     () => {
       const y = window.scrollY;
-      h.classList.toggle("is-scrolled", y > 48);
+      syncScrolled();
       if (Math.abs(y - last) < 6) return;
       h.classList.toggle("is-away", y > last && y > window.innerHeight * 0.65);
       last = y;

@@ -155,7 +155,7 @@ export default function DonateModal({ isOpen, onClose }) {
           address: "Razorpay Standard Checkout",
         },
         theme: {
-          color: "#071324",
+          color: "#071124",
         },
         modal: {
           ondismiss: function () {
@@ -195,7 +195,7 @@ export default function DonateModal({ isOpen, onClose }) {
       }}
       className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/78 backdrop-blur-sm p-4"
     >
-      <div className="modal-panel relative w-full max-w-md bg-[#0c1d34] text-[#edf3fb] border border-[rgba(146,178,224,0.22)] p-7 sm:p-9 space-y-6">
+      <div className="modal-panel relative w-full max-w-md bg-[#0b162d] text-[#f1f4f9] border border-[rgba(196,212,238,0.22)] p-7 sm:p-9 space-y-6">
         <button
           type="button"
           onClick={onClose}
@@ -207,7 +207,7 @@ export default function DonateModal({ isOpen, onClose }) {
 
         {paymentStatus === "success" ? (
           <div className="text-center py-6 space-y-4 flex flex-col items-center">
-            <div className="w-14 h-14 border border-[#64dfd2]/50 text-[#64dfd2] rounded-full flex items-center justify-center">
+            <div className="w-14 h-14 border border-[#f0b36b]/50 text-[#f0b36b] rounded-full flex items-center justify-center">
               <RiCheckboxCircleFill size={30} />
             </div>
             <h3 className="font-display text-3xl font-light">Thank you</h3>
@@ -218,7 +218,7 @@ export default function DonateModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="mt-4 w-full min-h-[46px] rounded-full bg-[#64dfd2] text-[#061320] font-medium text-sm hover:bg-[#edf3fb] transition-colors cursor-pointer"
+              className="mt-4 w-full min-h-[46px] rounded-full bg-[#f0b36b] text-[#0b1322] font-medium text-sm hover:bg-[#f6ede0] transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -255,7 +255,7 @@ export default function DonateModal({ isOpen, onClose }) {
         ) : (
           <>
             <div className="space-y-2 pr-8">
-              <div className="flex items-center gap-2.5 text-[#64dfd2]">
+              <div className="flex items-center gap-2.5 text-[#f0b36b]">
                 <RiHeartFill size={18} aria-hidden="true" />
                 <span className="font-mono-meta text-[0.7rem] uppercase tracking-[0.08em]">
                   Patronage
@@ -282,8 +282,8 @@ export default function DonateModal({ isOpen, onClose }) {
                     onClick={() => handleQuickAmountClick(val)}
                     className={`min-h-[42px] text-sm font-mono-meta border transition-colors cursor-pointer ${
                       amount === val
-                        ? "bg-[#64dfd2] text-[#061320] border-[#64dfd2] font-medium"
-                        : "bg-transparent text-[#edf3fb] border-[rgba(146,178,224,0.24)] hover:border-[#64dfd2]/60"
+                        ? "bg-[#f0b36b] text-[#0b1322] border-[#f0b36b] font-medium"
+                        : "bg-transparent text-[#f1f4f9] border-[rgba(196,212,238,0.24)] hover:border-[#f0b36b]/60"
                     }`}
                   >
                     ₹{val}
@@ -319,7 +319,7 @@ export default function DonateModal({ isOpen, onClose }) {
               type="button"
               onClick={handlePay}
               disabled={loading || getFinalAmount() < 1}
-              className="w-full min-h-[48px] rounded-full bg-[#64dfd2] text-[#061320] font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#edf3fb] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full min-h-[48px] rounded-full bg-[#f0b36b] text-[#0b1322] font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#f6ede0] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? (
                 <>
