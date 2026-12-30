@@ -338,8 +338,9 @@ function computeSectionMarks() {
     nightEnd: Math.max(0.09, workTop * 0.92),
     scrollPastStart: Math.max(workTop + 0.08, capTop - 0.22),
     scrollPastEnd: Math.min(aboutTop - 0.02, capTop + 0.08),
-    // Hold the Frozen Lake clearly visible past About before melting into #efeae3 at Photography!
-    frostStart: Math.max(aboutTop + 0.04, photoTop - 0.14),
+    // Keep Frozen Lake crisp & visible across the expanded About -> Plate 00 window,
+    // melting softly into #efeae3 only near the very end approaching Plate 00.
+    frostStart: Math.max(aboutTop + 0.06, photoTop - 0.10),
     photoStart: photoTop,
   };
 }
@@ -680,7 +681,7 @@ export default function AltoScene3D() {
             vLocalY = position.y;
             vec3 localPos = position;
             // Bend upper crown gracefully while trunk stays planted firmly in snow
-            float heightFlex = pow(smoothstep(0.4, 3.6, localPos.y), 1.4);
+            float heightFlex = pow(smoothstep(0.25, 3.2, localPos.y), 1.25);
             localPos.x += aTreeSway * heightFlex;
             vNormal = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
             gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(localPos, 1.0);
@@ -720,8 +721,10 @@ export default function AltoScene3D() {
 
       const n = mats.length;
       const swayArr = new Float32Array(n);
-      const swayVel = new Float32Array(n);
+      const swayTarget = new Float32Array(n);
+      const swayHold = new Float32Array(n);
       const swayAttr = new THREE.InstancedBufferAttribute(swayArr, 1);
+      swayAttr.setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute("aTreeSway", swayAttr);
 
       const mesh = new THREE.InstancedMesh(geo, mat, n);
@@ -729,7 +732,7 @@ export default function AltoScene3D() {
       mesh.instanceMatrix.needsUpdate = true;
       mtnScene.add(mesh);
 
-      return { mesh, mat, anchors, swayArr, swayVel, swayAttr, count: n };
+      return { mesh, mat, anchors, swayArr, swayTarget, swayHold, swayAttr, count: n };
     };
 
     const farForest = buildPineForest(
@@ -987,6 +990,7 @@ export default function AltoScene3D() {
       const spd = new Float32Array(count);
       const drf = new Float32Array(count);
       const vx = new Float32Array(count);
+      const vy = new Float32Array(count);
       for (let i = 0; i < count; i++) {
         pos[i * 3] = (hash1(i * 2.7) - 0.5) * 86;
         pos[i * 3 + 1] = yMin + hash1(i * 4.3) * (yMax - yMin);
@@ -1025,7 +1029,7 @@ export default function AltoScene3D() {
         `,
       });
       targetScene.add(new THREE.Points(geo, mat));
-      return { geo, mat, pos, spd, drf, vx, count, yMin, yMax };
+      return { geo, mat, pos, spd, drf, vx, vy, count, yMin, yMax };
     };
 
     const mtnSnow = buildSnowSystem(mtnScene, 420, -14, 30, "#e6ebf7");
@@ -1425,6 +1429,9 @@ export default function AltoScene3D() {
     const mouseVel = new THREE.Vector2(0, 0);
     let mouseActive = 0;
     let mouseLastMove = -999;
+    let fireLean = 0;
+    let fireTargetHold = 0;
+    let fireHoldTimer = 0;
     let rodSway = 0;
     let rodSwayVel = 0;
     let readyFired = false;
@@ -1443,12 +1450,12 @@ export default function AltoScene3D() {
     const onPointerMove = (e) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = -(e.clientY / window.innerHeight) * 2 + 1;
-      if (mouseActive > 0.05) {
-        // Strictly capped velocity so fast cursor whips never snap trees/smoke/rod!
-        const vx = THREE.MathUtils.clamp((nx - prevMouseNDC.x) * 2.5, -0.85, 0.85);
-        const vy = THREE.MathUtils.clamp((ny - prevMouseNDC.y) * 2.5, -0.85, 0.85);
-        mouseVel.x = THREE.MathUtils.lerp(mouseVel.x, vx, 0.25);
-        mouseVel.y = THREE.MathUtils.lerp(mouseVel.y, vy, 0.25);
+      if (prevMouseNDC.x < 2) {
+        // Gentle bounded pointer direction signal for snow, smoke, flames & slow tree sway
+        const vx = THREE.MathUtils.clamp((nx - prevMouseNDC.x) * 16.0, -3.0, 3.0);
+        const vy = THREE.MathUtils.clamp((ny - prevMouseNDC.y) * 16.0, -3.0, 3.0);
+        mouseVel.x = THREE.MathUtils.lerp(mouseVel.x, vx, 0.55);
+        mouseVel.y = THREE.MathUtils.lerp(mouseVel.y, vy, 0.55);
       }
       prevMouseNDC.set(nx, ny);
       mouseNDC.set(nx, ny);
@@ -1487,74 +1494,93 @@ export default function AltoScene3D() {
 
     window.addEventListener("scroll", updateScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("mousemove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("resize", onResize, { passive: true });
     document.fonts?.ready?.then(() => {
       marks = computeSectionMarks();
     });
 
-    /* Overdamped slow realistic tree sway update */
+    /* Pixel-calibrated, overdamped, NO-BOUNCE realistic tree sway:
+       Uses exponential first-order smoothing + lingering breeze memory (`swayHold`),
+       so even a lightning-fast cursor whip makes nearby pines bow VISIBLY (~28-40px),
+       smoothly and slowly, then drift calmly back upright with zero spring snap! */
     const updateForestSway = (forest, dt, cam) => {
+      cam.updateMatrixWorld();
       const aspect = cam.aspect;
-      const radius = 0.24;
-      const { anchors, swayArr, swayVel, swayAttr, count } = forest;
+      const radius = 0.36;
+      const { anchors, swayArr, swayTarget, swayHold, swayAttr, count } = forest;
       let dirty = false;
 
       for (let i = 0; i < count; i++) {
-        // Check screen proximity only while mouse is moving nearby
-        if (mouseActive > 0.05) {
+        if (mouseNDC.x < 2) {
           tmpVec.copy(anchors[i]).project(cam);
           if (tmpVec.z >= -1 && tmpVec.z <= 1) {
             const dx = (tmpVec.x - mouseNDC.x) * aspect;
             const dy = tmpVec.y - mouseNDC.y;
             const dist = Math.hypot(dx, dy);
             if (dist < radius) {
-              const prox = 1 - dist / radius;
-              // Gentle constant-bounded nudge — fast mouse whips NEVER whip the tree!
-              const push = THREE.MathUtils.clamp(mouseVel.x * 0.42 + Math.sign(dx || 1) * 0.09, -0.28, 0.28);
-              swayVel[i] += push * prox * dt * 2.2;
+              const prox = Math.pow(1 - dist / radius, 0.9);
+              const breezeDir = Math.abs(mouseVel.x) > 0.08
+                ? Math.sign(mouseVel.x)
+                : Math.sign(dx || 1);
+              // Visible ~30-42px calm bow regardless of cursor speed!
+              swayTarget[i] = breezeDir * (0.48 + prox * 0.62);
+              swayHold[i] = 0.48; // brief breeze linger so fast cursor whips stay silky & visible!
             }
           }
         }
 
-        // Critically/overdamped heavy real-pine physics: slow bow, zero spring bounce!
-        const stiffness = 1.4;
-        const damping = 3.4;
-        const acc = -stiffness * swayArr[i] - damping * swayVel[i];
-        swayVel[i] += acc * dt;
-        swayArr[i] += swayVel[i] * dt;
-        swayArr[i] = THREE.MathUtils.clamp(swayArr[i], -0.22, 0.22);
+        if (swayHold[i] > 0) {
+          swayHold[i] -= dt;
+        } else {
+          swayTarget[i] = 0;
+        }
 
-        if (Math.abs(swayArr[i]) > 0.0005 || Math.abs(swayVel[i]) > 0.0005) dirty = true;
+        // First-order exponential easing: mathematically ZERO overshoot / spring bounce!
+        const rate = swayHold[i] > 0 ? 3.2 : 1.35;
+        const next = swayArr[i] + (swayTarget[i] - swayArr[i]) * (1 - Math.exp(-rate * dt));
+        if (Math.abs(next - swayArr[i]) > 0.0004 || Math.abs(next) > 0.001) dirty = true;
+        swayArr[i] = next;
       }
 
       if (dirty) swayAttr.needsUpdate = true;
     };
 
+    /* Localized proximity snow parting & swirl — crisp visible wake around cursor */
     const updateSnow = (sys, dt, cam, windBase) => {
-      const { pos, spd, drf, vx, count, yMin, yMax, geo } = sys;
+      cam.updateMatrixWorld();
+      const { pos, spd, drf, vx, vy, count, yMin, yMax, geo } = sys;
       const aspect = cam.aspect;
+      const radius = 0.36;
       for (let i = 0; i < count; i++) {
         const ix = i * 3;
-        if (mouseActive > 0.05) {
+        if (mouseNDC.x < 2) {
           tmpVec.set(pos[ix], pos[ix + 1], pos[ix + 2]).project(cam);
           if (tmpVec.z >= -1 && tmpVec.z <= 1) {
             const ddx = (tmpVec.x - mouseNDC.x) * aspect;
             const ddy = tmpVec.y - mouseNDC.y;
             const dist = Math.hypot(ddx, ddy);
-            if (dist < 0.22) {
-              const prox = 1 - dist / 0.22;
-              vx[i] += THREE.MathUtils.clamp(mouseVel.x * 2.4 + Math.sign(ddx || 1) * 1.4, -2.5, 2.5) * prox * dt;
+            if (dist < radius) {
+              const prox = 1 - dist / radius;
+              const invD = 1 / Math.max(dist, 0.03);
+              const dirX = ddx * invD;
+              const dirY = ddy * invD;
+              // Crisp visible radial parting + cursor wake velocity
+              vx[i] = THREE.MathUtils.clamp(vx[i] + (dirX * 14.0 + mouseVel.x * 7.5) * prox * dt * 3.8, -16, 16);
+              vy[i] = THREE.MathUtils.clamp(vy[i] + (dirY * 8.5 + mouseVel.y * 5.0) * prox * dt * 3.2, -9, 9);
             }
           }
         }
-        vx[i] *= Math.max(0, 1 - dt * 2.4);
-        pos[ix] += (windBase + Math.sin(clockTime * 0.9 + drf[i]) * 0.5 + vx[i]) * dt;
-        pos[ix + 1] -= spd[i] * 1.32 * dt;
+        vx[i] *= Math.exp(-dt * 1.15);
+        vy[i] *= Math.exp(-dt * 1.45);
+        pos[ix] += (windBase + Math.sin(clockTime * 0.9 + drf[i]) * 0.55 + vx[i]) * dt;
+        pos[ix + 1] += (-spd[i] * 1.32 + vy[i]) * dt;
         if (pos[ix + 1] < yMin) {
           pos[ix + 1] = yMax;
           pos[ix] = cam.position.x + (hash1(i * 17.3 + clockTime) - 0.5) * 86;
           vx[i] = 0;
+          vy[i] = 0;
         }
         if (pos[ix] > cam.position.x + 44) pos[ix] -= 88;
         if (pos[ix] < cam.position.x - 44) pos[ix] += 88;
@@ -1705,45 +1731,66 @@ export default function AltoScene3D() {
         updateForestSway(farForest, dt, mtnCam);
         updateForestSway(nearForest, dt, mtnCam);
 
-        // Chimney smoke localized sway
+        // Chimney smoke localized breeze curl — visibly billows sideways when cursor passes near!
         for (const s of smokeSprites) {
           const cycle = (s.phase + clockTime * 0.125) % 1;
-          const bx = -0.98 + cycle * 1.45;
+          const bx = -0.98 + cycle * 1.25;
           const by = 3.9 + cycle * 3.8;
           tmpVec.set(chaletX + bx, chaletY + by, chaletZ - 0.35).project(mtnCam);
           const dx = (tmpVec.x - mouseNDC.x) * mtnCam.aspect;
           const dy = tmpVec.y - mouseNDC.y;
           const dist = Math.hypot(dx, dy);
-          if (mouseActive > 0.05 && dist < 0.28) {
-            const prox = 1 - dist / 0.28;
-            s.swayVel += (mouseVel.x * 1.6 + Math.sign(dx || 1) * 0.32) * prox * dt * 3.5;
+          let targetSmoke = 0;
+          if (mouseNDC.x < 2 && dist < 0.44) {
+            const prox = 1 - dist / 0.44;
+            const breezeDir = Math.abs(mouseVel.x) > 0.08 ? Math.sign(mouseVel.x) : Math.sign(dx || 1);
+            targetSmoke = breezeDir * (1.5 + prox * 2.6) * (0.65 + cycle * 0.7);
           }
-          s.swayVel *= Math.max(0, 1 - dt * 3.8);
-          s.swayX = THREE.MathUtils.clamp(s.swayX + s.swayVel * dt - s.swayX * dt * 1.6, -1.4, 1.4);
+          const smRate = targetSmoke !== 0 ? 3.8 : 1.25;
+          s.swayX += (targetSmoke - s.swayX) * (1 - Math.exp(-smRate * dt));
           s.sprite.position.set(bx + s.swayX, by, -0.35);
-          const sc = 0.8 + cycle * 2.25;
+          const sc = 0.85 + cycle * 2.3;
           s.sprite.scale.set(sc, sc, 1);
-          s.mat.opacity = Math.sin(cycle * Math.PI) * 0.29;
+          s.mat.opacity = Math.sin(cycle * Math.PI) * 0.34;
         }
 
-        // Campfire flicker & embers
+        // Campfire flicker + smooth NO-BOUNCE localized breeze lean on flames, glow & embers!
+        tmpVec.set(fireX, fireY + 0.55, fireZ).project(mtnCam);
+        const fdx = (tmpVec.x - mouseNDC.x) * mtnCam.aspect;
+        const fdy = tmpVec.y - mouseNDC.y;
+        const fdist = Math.hypot(fdx, fdy);
+        if (mouseNDC.x < 2 && fdist < 0.40) {
+          const fprox = 1 - fdist / 0.40;
+          const fdir = Math.abs(mouseVel.x) > 0.08 ? Math.sign(mouseVel.x) : Math.sign(fdx || 1);
+          fireTargetHold = fdir * (0.34 + fprox * 0.42);
+          fireHoldTimer = 0.42;
+        }
+        if (fireHoldTimer > 0) fireHoldTimer -= dt;
+        else fireTargetHold = 0;
+
+        const fRate = fireHoldTimer > 0 ? 4.8 : 1.8;
+        fireLean += (fireTargetHold - fireLean) * (1 - Math.exp(-fRate * dt));
+
         const f1 = 1 + Math.sin(clockTime * 8.4) * 0.1 + Math.cos(clockTime * 13.1) * 0.05;
         const f2 = 1 + Math.cos(clockTime * 9.7 + 1.2) * 0.12;
         const f3 = 1 + Math.sin(clockTime * 11.3 + 2.4) * 0.11;
         mainFlame.scale.set(1, f1, 1);
-        mainFlame.rotation.z = Math.sin(clockTime * 5.2) * 0.06;
+        mainFlame.rotation.z = Math.sin(clockTime * 5.2) * 0.06 - fireLean;
         outerFlameL.scale.set(1, f2, 1);
-        outerFlameL.rotation.z = 0.14 + Math.cos(clockTime * 6.4) * 0.07;
+        outerFlameL.rotation.z = 0.14 + Math.cos(clockTime * 6.4) * 0.07 - fireLean * 1.18;
         outerFlameR.scale.set(1, f3, 1);
-        outerFlameR.rotation.z = -0.14 + Math.sin(clockTime * 5.9) * 0.07;
+        outerFlameR.rotation.z = -0.14 + Math.sin(clockTime * 5.9) * 0.07 - fireLean * 1.18;
         coreFlame.scale.set(1, 0.92 + f1 * 0.08, 1);
+        coreFlame.rotation.z = -fireLean * 0.8;
+        groundGlow.position.x = fireLean * 0.9;
         groundGlow.scale.set(5.4 * (0.94 + f1 * 0.06), 2.3 * (0.95 + f2 * 0.05), 1);
+        upperFireHalo.position.x = fireLean * 1.2;
         upperFireHalo.scale.set(3.4 * f1, 3.8 * (0.95 + f2 * 0.05), 1);
 
         const ep = emberGeo.attributes.position.array;
         for (let i = 0; i < emberCount; i++) {
           const c = (emberPhase[i] + clockTime * 0.36) % 1;
-          ep[i * 3] = Math.sin(clockTime * 2.8 + emberSeed[i]) * (0.28 + c * 0.45);
+          ep[i * 3] = Math.sin(clockTime * 2.8 + emberSeed[i]) * (0.28 + c * 0.45) + fireLean * c * 4.8;
           ep[i * 3 + 1] = 0.35 + c * 2.6;
           ep[i * 3 + 2] = Math.cos(clockTime * 2.1 + emberSeed[i]) * 0.16;
         }
@@ -1808,6 +1855,7 @@ export default function AltoScene3D() {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", updateScroll);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("mousemove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("resize", onResize);
       [mtnScene, lakeScene].forEach((sc) =>

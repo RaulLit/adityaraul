@@ -5,7 +5,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="pt-[var(--section-pad)] pb-[clamp(14rem,34svh,24rem)] relative"
+      className="pt-[var(--section-pad)] pb-[clamp(24rem,62svh,44rem)] relative"
       aria-labelledby="about-heading"
     >
       <div className="shell">

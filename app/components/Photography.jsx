@@ -74,6 +74,14 @@ export default function Photography() {
       aria-labelledby="photography-heading"
       className="relative"
     >
+      {/* Soft alabaster mist lip welding the Frozen Lake smoothly into Plate 00 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-[180px] h-[180px] z-[1]"
+        style={{
+          background: "linear-gradient(180deg, rgba(239, 234, 227, 0) 0%, #efeae3 100%)",
+        }}
+      />
       {/* Signature Shutter-Aperture Transition: Morning Mist frost slats open cleanly onto monochrome rain */}
       <div
         data-shutter
