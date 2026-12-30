@@ -286,26 +286,88 @@ function setupCovers(gsap, ScrollTrigger, on, off) {
   });
 }
 
-function setupHeader(on) {
+function setupHeader(on, off) {
   const h = document.querySelector("[data-header]");
   if (!h) return;
+  const hero = document.querySelector("#home");
   let last = window.scrollY;
-  h.classList.remove("is-away");
-  const syncScrolled = () => h.classList.toggle("is-scrolled", window.scrollY > 32);
-  syncScrolled();
+  let exitTimer = null;
+
+  const getHeroEnd = () =>
+    hero ? hero.offsetTop + hero.offsetHeight : window.innerHeight;
+
+  const clearFloating = () => {
+    clearTimeout(exitTimer);
+    exitTimer = null;
+    h.classList.remove("is-floating", "is-scrolled", "is-away", "is-no-transition");
+  };
+
+  const sync = (y, scrollingDown) => {
+    const heroEnd = getHeroEnd();
+
+    if (y >= heroEnd) {
+      clearTimeout(exitTimer);
+      exitTimer = null;
+      const wasFloating = h.classList.contains("is-floating");
+      if (!wasFloating) {
+        // Entering past the hero: tuck off-screen immediately without flashing in.
+        h.classList.add("is-no-transition", "is-floating", "is-scrolled", "is-away");
+        void h.offsetHeight;
+        h.classList.remove("is-no-transition");
+      } else {
+        h.classList.add("is-scrolled");
+        if (scrollingDown !== null) h.classList.toggle("is-away", scrollingDown);
+      }
+      return;
+    }
+
+    // Back at the top of the hero: restore static transparent navbar immediately.
+    if (y <= h.offsetHeight) {
+      clearFloating();
+      return;
+    }
+
+    // Scrolling up into the hero while the floating bar is active: slide it away
+    // smoothly before releasing it back to static position at the top of the page.
+    if (h.classList.contains("is-floating")) {
+      h.classList.add("is-away");
+      if (!exitTimer) {
+        exitTimer = setTimeout(() => {
+          exitTimer = null;
+          if (window.scrollY < getHeroEnd()) clearFloating();
+        }, 450);
+      }
+    }
+  };
+
+  clearFloating();
+  // If loaded/refreshed already past the hero (e.g. via hash link), show the floating bar.
+  if (window.scrollY >= getHeroEnd()) {
+    h.classList.add("is-floating", "is-scrolled");
+  }
+
+  on(h, "transitionend", (e) => {
+    if (e.target === h && e.propertyName === "transform" && exitTimer && window.scrollY < getHeroEnd()) {
+      clearFloating();
+    }
+  });
 
   on(
     window,
     "scroll",
     () => {
       const y = window.scrollY;
-      syncScrolled();
-      if (Math.abs(y - last) < 6) return;
-      h.classList.toggle("is-away", y > last && y > window.innerHeight * 0.65);
-      last = y;
+      const delta = y - last;
+      const pastHero = y >= getHeroEnd();
+      if (pastHero && Math.abs(delta) < 6) return;
+      sync(y, Math.abs(delta) >= 6 ? delta > 0 : null);
+      if (Math.abs(delta) >= 6) last = y;
     },
     { passive: true }
   );
+
+  on(window, "resize", () => sync(window.scrollY, null), { passive: true });
+  off.push(() => clearTimeout(exitTimer));
 }
 
 function setupMagnetic(gsap, on) {
@@ -431,7 +493,7 @@ export function initMotion({ gsap, ScrollTrigger, SplitText, Lenis }) {
       setupParallax(gsap, wide);
       setupShutter(gsap);
       setupExpands(gsap);
-      setupHeader(on);
+      setupHeader(on, off);
       if (fine) {
         setupMagnetic(gsap, on);
         off.push(setupCursor(gsap, on));

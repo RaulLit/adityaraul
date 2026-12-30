@@ -238,14 +238,28 @@ html[data-cursor-form="caption"] .m-cursor__dot {
   box-shadow: 0 10px 28px rgba(3, 8, 20, 0.42);
 }
 
-/* Header — always gains opaque frosted backing once scrolled so links never clash with cards underneath */
+/* Header — static & transparent inside the hero so the scene stays unobstructed,
+   then floats as a frosted bar on scroll-up after the hero section */
 .site-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   height: var(--header-h);
   border-bottom: 1px solid transparent;
+  transition: none;
+}
+
+.site-header.is-floating {
+  position: fixed;
   transition:
     transform var(--m-ui) var(--m-out),
     background-color 280ms var(--m-hover),
     border-color 280ms var(--m-hover);
+}
+
+.site-header.is-floating.is-no-transition {
+  transition: none;
 }
 
 .site-header.is-scrolled {

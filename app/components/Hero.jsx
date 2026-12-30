@@ -21,7 +21,7 @@ export default function Hero() {
       <div className="shell">
         <div className="max-w-[38rem]" data-hero-text>
           <p className="font-mono-meta text-[0.72rem] uppercase tracking-[0.16em] text-[var(--accent)] mb-5 sky-text">
-            Full-Stack Developer · SSO Architect
+            Software Developer · AI Engineer
           </p>
 
           <h1 className="font-display font-light text-[clamp(3.75rem,9vw,8rem)] leading-[0.92] tracking-[-0.038em] text-[var(--ink)] [text-wrap:balance] sky-text">
@@ -29,8 +29,8 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 max-w-[32rem] text-[clamp(1.0625rem,1.45vw,1.22rem)] leading-[1.6] text-[#dce4f2] sky-text">
-            Designing calm, reliable web platforms and centralized Single
-            Sign-On systems. Founder of LastBenchScholar, based in Navi Mumbai.
+            Designing calm, reliable web platforms and AI-powered software.
+            Founder of LastBenchScholar, based in Navi Mumbai.
           </p>
 
           <div className="flex flex-wrap items-center gap-6 pt-9">

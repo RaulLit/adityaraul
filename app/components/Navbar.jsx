@@ -48,7 +48,7 @@ export default function Navbar() {
     <>
       <header
         data-header
-        className="site-header fixed top-0 left-0 right-0 z-40 flex items-center"
+        className="site-header top-0 left-0 right-0 z-40 flex items-center"
       >
         <div className="shell flex items-center justify-between gap-6">
           <a

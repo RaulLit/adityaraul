@@ -76,7 +76,7 @@ export default function Contact() {
                 Start a conversation
               </h2>
               <p className="text-[1.02rem] leading-[1.68] text-[#b0bed6] max-w-[30rem]">
-                Open to full-stack engineering roles, SSO architecture work, and
+                Open to software engineering roles, AI engineering work, and
                 thoughtful collaborations. Send a note or reach out directly.
               </p>
             </div>
@@ -100,6 +100,23 @@ export default function Contact() {
                 <span className="text-[1rem] text-[#f1f4f9]">
                   {SITE.location}
                 </span>
+              </div>
+              <div className="flex flex-col gap-1 pt-2">
+                <span className="font-mono-meta text-[0.68rem] uppercase tracking-[0.08em] text-[#b0bed6]">
+                  Web Agency
+                </span>
+                <p className="text-[0.95rem] leading-[1.55] text-[#b0bed6]">
+                  Need a website for your business?{" "}
+                  <a
+                    href={SITE.agencyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="m-link inline-flex items-center gap-1 text-[#f0b36b] hover:text-[#f6ede0] transition-colors"
+                  >
+                    <span>Visit lastbs.org</span>
+                    <RiArrowRightUpLine size={14} aria-hidden="true" />
+                  </a>
+                </p>
               </div>
             </div>
 

@@ -32,15 +32,16 @@ const siteUrl = process.env.NEXT_PUBLIC_HOME_URL || "https://adityaraul.in";
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Aditya Raul | Full Stack Developer & SSO Architect",
+    default: "Aditya Raul | Software Developer & AI Engineer",
     template: "%s | Aditya Raul",
   },
   description:
-    "Portfolio of Aditya Raul - Full Stack Developer, SSO Architect & Photographer based in Navi Mumbai, India. Creator of LastBenchScholar.",
+    "Portfolio of Aditya Raul - Software Developer, AI Engineer & Photographer based in Navi Mumbai, India. Creator of LastBenchScholar.",
   keywords: [
     "Aditya Raul",
-    "Full Stack Developer",
-    "SSO Architect",
+    "Software Developer",
+    "AI Engineer",
+    "Software Engineer",
     "Web Developer",
     "Next.js Developer",
     "Node.js Developer",
@@ -64,9 +65,9 @@ export const metadata = {
   },
   manifest: "/site.webmanifest",
   openGraph: {
-    title: "Aditya Raul | Full Stack Developer & SSO Architect",
+    title: "Aditya Raul | Software Developer & AI Engineer",
     description:
-      "Portfolio of Aditya Raul - Full Stack Developer, SSO Architect & Photographer based in Navi Mumbai, India. Creator of LastBenchScholar.",
+      "Portfolio of Aditya Raul - Software Developer, AI Engineer & Photographer based in Navi Mumbai, India. Creator of LastBenchScholar.",
     url: siteUrl,
     siteName: "Aditya Raul",
     locale: "en_US",
@@ -82,9 +83,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aditya Raul | Full Stack Developer & SSO Architect",
+    title: "Aditya Raul | Software Developer & AI Engineer",
     description:
-      "Portfolio of Aditya Raul - Full Stack Developer, SSO Architect & Photographer based in Navi Mumbai, India.",
+      "Portfolio of Aditya Raul - Software Developer, AI Engineer & Photographer based in Navi Mumbai, India.",
     creator: "@adityakraul",
     images: ["/profile_photo_blue-bg.png"],
   },
@@ -117,7 +118,7 @@ export default function RootLayout({ children }) {
         name: "Aditya Raul",
         url: siteUrl,
         image: `${siteUrl}/profile_photo_blue-bg.png`,
-        jobTitle: "Full Stack Developer & SSO Architect",
+        jobTitle: "Software Developer & AI Engineer",
         worksFor: {
           "@type": "Organization",
           name: "LastBenchScholar",
@@ -141,7 +142,7 @@ export default function RootLayout({ children }) {
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
         name: "Aditya Raul Portfolio",
-        description: "Official portfolio of Aditya Raul - Full Stack Developer & SSO Architect",
+        description: "Official portfolio of Aditya Raul - Software Developer & AI Engineer",
         publisher: {
           "@id": `${siteUrl}/#person`,
         },

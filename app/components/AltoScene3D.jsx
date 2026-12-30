@@ -861,7 +861,7 @@ export default function AltoScene3D() {
       const sp = new THREE.Sprite(smMat);
       sp.position.set(-0.98, 4.0 + i * 0.48, -0.35);
       cabin.add(sp);
-      smokeSprites.push({ sprite: sp, mat: smMat, phase: i / 8, swayX: 0, swayVel: 0 });
+      smokeSprites.push({ sprite: sp, mat: smMat, phase: i / 8 });
     }
     mtnScene.add(cabin);
 
@@ -1451,7 +1451,7 @@ export default function AltoScene3D() {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = -(e.clientY / window.innerHeight) * 2 + 1;
       if (prevMouseNDC.x < 2) {
-        // Gentle bounded pointer direction signal for snow, smoke, flames & slow tree sway
+        // Gentle bounded pointer direction signal for snow, flames & slow tree sway
         const vx = THREE.MathUtils.clamp((nx - prevMouseNDC.x) * 16.0, -3.0, 3.0);
         const vy = THREE.MathUtils.clamp((ny - prevMouseNDC.y) * 16.0, -3.0, 3.0);
         mouseVel.x = THREE.MathUtils.lerp(mouseVel.x, vx, 0.55);
@@ -1731,24 +1731,12 @@ export default function AltoScene3D() {
         updateForestSway(farForest, dt, mtnCam);
         updateForestSway(nearForest, dt, mtnCam);
 
-        // Chimney smoke localized breeze curl — visibly billows sideways when cursor passes near!
+        // Chimney smoke — steady rising plume (no cursor interaction)
         for (const s of smokeSprites) {
           const cycle = (s.phase + clockTime * 0.125) % 1;
           const bx = -0.98 + cycle * 1.25;
           const by = 3.9 + cycle * 3.8;
-          tmpVec.set(chaletX + bx, chaletY + by, chaletZ - 0.35).project(mtnCam);
-          const dx = (tmpVec.x - mouseNDC.x) * mtnCam.aspect;
-          const dy = tmpVec.y - mouseNDC.y;
-          const dist = Math.hypot(dx, dy);
-          let targetSmoke = 0;
-          if (mouseNDC.x < 2 && dist < 0.44) {
-            const prox = 1 - dist / 0.44;
-            const breezeDir = Math.abs(mouseVel.x) > 0.08 ? Math.sign(mouseVel.x) : Math.sign(dx || 1);
-            targetSmoke = breezeDir * (1.5 + prox * 2.6) * (0.65 + cycle * 0.7);
-          }
-          const smRate = targetSmoke !== 0 ? 3.8 : 1.25;
-          s.swayX += (targetSmoke - s.swayX) * (1 - Math.exp(-smRate * dt));
-          s.sprite.position.set(bx + s.swayX, by, -0.35);
+          s.sprite.position.set(bx, by, -0.35);
           const sc = 0.85 + cycle * 2.3;
           s.sprite.scale.set(sc, sc, 1);
           s.mat.opacity = Math.sin(cycle * Math.PI) * 0.34;
