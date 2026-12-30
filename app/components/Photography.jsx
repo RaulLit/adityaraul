@@ -74,10 +74,10 @@ export default function Photography() {
       aria-labelledby="photography-heading"
       className="relative"
     >
-      {/* Signature Shutter-Aperture Transition: Midnight slats open onto monochrome rain */}
+      {/* Signature Shutter-Aperture Transition: Morning Mist frost slats open cleanly onto monochrome rain */}
       <div
         data-shutter
-        className="shutter-frame w-full h-[78svh] sm:h-[90svh] bg-[#071124]"
+        className="shutter-frame w-full h-[78svh] sm:h-[90svh] bg-[#efeae3]"
       >
         <div className="shutter-media w-full h-full">
           <Image

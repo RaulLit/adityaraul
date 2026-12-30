@@ -5,7 +5,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="py-[var(--section-pad)] relative"
+      className="pt-[var(--section-pad)] pb-[clamp(14rem,34svh,24rem)] relative"
       aria-labelledby="about-heading"
     >
       <div className="shell">

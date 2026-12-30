@@ -274,8 +274,8 @@ html.motion .shutter-slats {
   z-index: 2;
   background-image: repeating-linear-gradient(
     90deg,
-    #071124 0,
-    #071124 calc(100% - var(--shutter-open)),
+    #efeae3 0,
+    #efeae3 calc(100% - var(--shutter-open)),
     transparent calc(100% - var(--shutter-open)),
     transparent 100%
   );
