@@ -560,9 +560,11 @@ export function initMotion({ gsap, ScrollTrigger, SplitText, Lenis }) {
     refresh: () => ScrollTrigger.refresh(),
     scrollTo: (target) => {
       if (lenis) lenis.scrollTo(target, { offset: 0 });
-      else {
+      else if (typeof target === "number") {
+        window.scrollTo({ top: target, behavior: "smooth" });
+      } else {
         const el = typeof target === "string" ? document.querySelector(target) : target;
-        el?.scrollIntoView({ behavior: "smooth" });
+        el?.scrollIntoView?.({ behavior: "smooth" });
       }
     },
   };
