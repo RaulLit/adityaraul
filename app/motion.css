@@ -65,7 +65,7 @@ html.motion .m-story__step.is-active { opacity: 1; transform: none; pointer-even
 
 /* ---------- Header that yields on scroll down, returns on scroll up ---------- */
 [data-header] { transition: transform var(--m-ui) var(--m-out) }
-html.motion [data-header].is-away:not(:focus-within) { transform: translateY(-110%) }
+html.motion [data-header].is-away:not(:focus-within) { transform: translate3d(0, -110%, 0) }
 
 /* ---------- Cursor companion (native cursor always stays) ---------- */
 .m-cursor { position: fixed; inset: 0 auto auto 0; z-index: 999; pointer-events: none }
@@ -123,7 +123,6 @@ html[data-cursor-form="ring"] .m-cursor__dot { background: none; border: 1.5px s
 /* ---------- Page transitions ---------- */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
-  [data-header] { view-transition-name: m-header }
   [data-vt-target] { view-transition-name: m-shared }
   ::view-transition-group(m-header) { z-index: 10 }
   ::view-transition-old(root) { animation: m-leave calc(var(--m-page) * .6) var(--m-inout) both }

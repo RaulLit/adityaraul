@@ -290,19 +290,33 @@ function setupHeader(on, off) {
   const h = document.querySelector("[data-header]");
   if (!h) return;
   const hero = document.querySelector("#home");
-  let last = window.scrollY;
+  const isCoarse = window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
+  const HIDE_THRESHOLD = isCoarse ? 40 : 18;
+  const SHOW_THRESHOLD = isCoarse ? 32 : 14;
+  let lastY = window.scrollY;
+  let lastW = window.innerWidth;
+  let accum = 0;
   let exitTimer = null;
+  let enterRaf = null;
 
   const getHeroEnd = () =>
     hero ? hero.offsetTop + hero.offsetHeight : window.innerHeight;
 
-  const clearFloating = () => {
+  const clearTimers = () => {
     clearTimeout(exitTimer);
     exitTimer = null;
+    if (enterRaf !== null) {
+      cancelAnimationFrame(enterRaf);
+      enterRaf = null;
+    }
+  };
+
+  const clearFloating = () => {
+    clearTimers();
     h.classList.remove("is-floating", "is-scrolled", "is-away", "is-no-transition");
   };
 
-  const sync = (y, scrollingDown) => {
+  const sync = (y, direction) => {
     const heroEnd = getHeroEnd();
 
     if (y >= heroEnd) {
@@ -310,13 +324,19 @@ function setupHeader(on, off) {
       exitTimer = null;
       const wasFloating = h.classList.contains("is-floating");
       if (!wasFloating) {
-        // Entering past the hero: tuck off-screen immediately without flashing in.
+        // Entering past the hero: tuck off-screen cleanly without flashing in.
         h.classList.add("is-no-transition", "is-floating", "is-scrolled", "is-away");
-        void h.offsetHeight;
-        h.classList.remove("is-no-transition");
+        if (enterRaf !== null) cancelAnimationFrame(enterRaf);
+        enterRaf = requestAnimationFrame(() => {
+          enterRaf = requestAnimationFrame(() => {
+            enterRaf = null;
+            h.classList.remove("is-no-transition");
+          });
+        });
       } else {
         h.classList.add("is-scrolled");
-        if (scrollingDown !== null) h.classList.toggle("is-away", scrollingDown);
+        if (direction === "down") h.classList.add("is-away");
+        else if (direction === "up") h.classList.remove("is-away");
       }
       return;
     }
@@ -329,13 +349,13 @@ function setupHeader(on, off) {
 
     // Scrolling up into the hero while the floating bar is active: slide it away
     // smoothly before releasing it back to static position at the top of the page.
-    if (h.classList.contains("is-floating")) {
+    if (h.classList.contains("is-floating") && y < heroEnd - 40) {
       h.classList.add("is-away");
       if (!exitTimer) {
         exitTimer = setTimeout(() => {
           exitTimer = null;
           if (window.scrollY < getHeroEnd()) clearFloating();
-        }, 450);
+        }, 420);
       }
     }
   };
@@ -357,17 +377,46 @@ function setupHeader(on, off) {
     "scroll",
     () => {
       const y = window.scrollY;
-      const delta = y - last;
-      const pastHero = y >= getHeroEnd();
-      if (pastHero && Math.abs(delta) < 6) return;
-      sync(y, Math.abs(delta) >= 6 ? delta > 0 : null);
-      if (Math.abs(delta) >= 6) last = y;
+      const delta = y - lastY;
+      lastY = y;
+      if (Math.abs(delta) < 1) return;
+
+      // Reset directional accumulator whenever scroll direction reverses to ignore jitter.
+      if ((delta > 0 && accum < 0) || (delta < 0 && accum > 0)) accum = 0;
+      accum += delta;
+
+      let direction = null;
+      if (accum >= HIDE_THRESHOLD) {
+        direction = "down";
+        accum = 0;
+      } else if (accum <= -SHOW_THRESHOLD) {
+        direction = "up";
+        accum = 0;
+      }
+
+      const heroEnd = getHeroEnd();
+      if (y <= h.offsetHeight || direction !== null || (y >= heroEnd && !h.classList.contains("is-floating"))) {
+        sync(y, direction);
+      } else if (y < heroEnd - 40 && h.classList.contains("is-floating")) {
+        sync(y, direction);
+      }
     },
     { passive: true }
   );
 
-  on(window, "resize", () => sync(window.scrollY, null), { passive: true });
-  off.push(() => clearTimeout(exitTimer));
+  on(
+    window,
+    "resize",
+    () => {
+      // Ignore height-only mobile browser toolbar resizes so the navbar doesn't flicker.
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      sync(window.scrollY, null);
+    },
+    { passive: true }
+  );
+
+  off.push(clearTimers);
 }
 
 function setupMagnetic(gsap, on) {
