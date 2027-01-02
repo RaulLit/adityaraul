@@ -319,10 +319,10 @@ function lerpPalette(a, b, t, out) {
   }
 }
 
-/* Measure real DOM section scroll positions */
-function computeSectionMarks() {
+/* Measure real DOM section scroll positions against a stable viewport height */
+function computeSectionMarks(viewportH = window.innerHeight) {
   const maxScroll = Math.max(
-    document.documentElement.scrollHeight - window.innerHeight,
+    document.documentElement.scrollHeight - viewportH,
     1
   );
   const topOf = (id, fallback) => {
@@ -346,6 +346,7 @@ function computeSectionMarks() {
 }
 
 export default function AltoScene3D() {
+  const backdropRef = useRef(null);
   const mtnWrapRef = useRef(null);
   const lakeWrapRef = useRef(null);
   const mtnMountRef = useRef(null);
@@ -354,15 +355,22 @@ export default function AltoScene3D() {
   const { setSceneReady } = useAlto();
 
   useEffect(() => {
+    const backdrop = backdropRef.current;
     const mtnMount = mtnMountRef.current;
     const lakeMount = lakeMountRef.current;
-    if (!mtnMount || !lakeMount) return;
+    if (!backdrop || !mtnMount || !lakeMount) return;
 
+    // Measure the 100lvh backdrop element instead of window.innerHeight so the
+    // canvas stays full-screen and never stretches or jumps with mobile chrome.
     const getSize = () => ({
-      w: Math.max(window.innerWidth, 1),
-      h: Math.max(window.innerHeight, 1),
+      w: Math.max(backdrop.clientWidth || window.innerWidth, 1),
+      h: Math.max(backdrop.clientHeight || window.innerHeight, 1),
     });
     const { w, h } = getSize();
+    let lastW = w;
+    let lastH = h;
+    const isCoarsePointer = () =>
+      window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
     let mtnRenderer;
@@ -1421,7 +1429,7 @@ export default function AltoScene3D() {
     /* ================================================================
        SHARED CHOREOGRAPHY, SCROLL & OVERDAMPED PROXIMITY PHYSICS
     ================================================================ */
-    let marks = computeSectionMarks();
+    let marks = computeSectionMarks(lastH);
     let scrollTarget = 0;
     let scrollCurrent = 0;
     const mouseNDC = new THREE.Vector2(99, 99);
@@ -1442,14 +1450,14 @@ export default function AltoScene3D() {
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
     const updateScroll = () => {
-      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      const maxScroll = Math.max(document.documentElement.scrollHeight - lastH, 1);
       scrollTarget = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
     };
     updateScroll();
 
     const onPointerMove = (e) => {
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+      const nx = (e.clientX / lastW) * 2 - 1;
+      const ny = -(e.clientY / lastH) * 2 + 1;
       if (prevMouseNDC.x < 2) {
         // Gentle bounded pointer direction signal for snow, flames & slow tree sway
         const vx = THREE.MathUtils.clamp((nx - prevMouseNDC.x) * 16.0, -3.0, 3.0);
@@ -1465,6 +1473,14 @@ export default function AltoScene3D() {
 
     const onResize = () => {
       const sz = getSize();
+      if (sz.w === lastW && sz.h === lastH) return;
+      // Ignore small height-only resizes on touch devices (mobile browser URL bar
+      // collapse/expand in browsers without stable 100lvh support).
+      if (isCoarsePointer() && sz.w === lastW && Math.abs(sz.h - lastH) < 220) {
+        return;
+      }
+      lastW = sz.w;
+      lastH = sz.h;
       const aspect = sz.w / sz.h;
       const narrow = aspect < 0.85;
       const pr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -1488,7 +1504,7 @@ export default function AltoScene3D() {
       starMat.uniforms.uPR.value = pr;
       mtnSnow.mat.uniforms.uPR.value = pr;
       lakeSnow.mat.uniforms.uPR.value = pr;
-      marks = computeSectionMarks();
+      marks = computeSectionMarks(lastH);
       updateScroll();
     };
 
@@ -1498,7 +1514,7 @@ export default function AltoScene3D() {
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("resize", onResize, { passive: true });
     document.fonts?.ready?.then(() => {
-      marks = computeSectionMarks();
+      marks = computeSectionMarks(lastH);
     });
 
     /* Pixel-calibrated, overdamped, NO-BOUNCE realistic tree sway:
@@ -1866,7 +1882,7 @@ export default function AltoScene3D() {
   }, [setSceneReady]);
 
   return (
-    <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <div ref={backdropRef} className="alto-backdrop" aria-hidden="true">
       {/* Frame-1 Instant Painterly Fallback Poster */}
       <div className="alto-fallback-poster absolute inset-0" />
 

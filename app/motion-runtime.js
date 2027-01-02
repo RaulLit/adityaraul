@@ -464,6 +464,7 @@ export function initMotion({ gsap, ScrollTrigger, SplitText, Lenis }) {
   }
 
   gsap.registerPlugin(...[ScrollTrigger, SplitText].filter(Boolean));
+  ScrollTrigger.config({ ignoreMobileResize: true });
   destroyMotion();
   setupThemes(ScrollTrigger);
 
